@@ -34,23 +34,16 @@
 
   function collectTargets() {
     var selectors = [
-      "#projects .editorial-intro",
+      "#agencias .wl-card",
       "#projects .editorial-content",
       "#projects .project-meet-cta",
-      "#caseMyWay .club-case-head",
-      "#compare .pc-compare-sticky",
-      "#compare .pc-pillar-card",
-      "#compare .pc-compare-card",
+      "#caseMyWay .club-compact-card",
       "#services .services-intro",
       "#services .service-card",
       "#launchOffer .pricing-packs-head",
-      "#launchOffer .pc-capacity-meter",
       "#launchOffer .pricing-preproduction",
       "#launchOffer .pricing-pack",
-      "#system .studio-system-head",
-      "#system .studio-system-panel",
-      "#system .pc-flow-card",
-      "#system .pc-avatar-showcase",
+      "#launchOffer .pricing-agency-strip",
       "#method .pc-method-heading",
       "#method .pc-method-track > article",
       "#method .pc-method-bottom",
@@ -254,13 +247,12 @@
 
     var sectionToNav = {
       top: "",
+      agencias: "#agencias",
       projects: "#projects",
       caseMyWay: "#projects",
-      compare: "#services",
       services: "#services",
       launchOffer: "#launchOffer",
-      system: "#system",
-      method: "#system",
+      method: "#launchOffer",
       contact: "#contact"
     };
 

@@ -58,8 +58,8 @@
       var projectCarouselIndex = 0;
       var activeProjectCategory = "ugc";
       var categoryCopy = {
-        ugc: "Ángulos con diálogo natural frente a cámara pensados para retención y prueba social en pauta.",
-        product: "Demostraciones sensoriales con fidelidad de envase, materiales e iluminación de estudio."
+        ugc: "Diálogo natural frente a cámara en escenas cotidianas para tráfico frío.",
+        product: "Demostraciones de producto con fidelidad de envase, materiales e iluminación de estudio."
       };
 
       function getVisibleProjectItems() {
@@ -285,190 +285,6 @@
         });
       });
 
-      // Projects intro card micro-interaction
-      var projectIntroCard = document.getElementById("projectIntroCard");
-
-      if (projectIntroCard && finePointer && !reduceMotion) {
-        projectIntroCard.addEventListener("pointermove", function (event) {
-          var rect = projectIntroCard.getBoundingClientRect();
-          var px = (event.clientX - rect.left) / rect.width;
-          var py = (event.clientY - rect.top) / rect.height;
-          var ry = (px - .5) * 3;
-          var rx = (.5 - py) * 3;
-
-          projectIntroCard.style.transform =
-            "perspective(900px) translateY(-5px) rotateX(" +
-            rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
-        });
-
-        projectIntroCard.addEventListener("pointerleave", function () {
-          projectIntroCard.style.transform = "";
-        });
-      }
-
-      // Interactive workflow funnel — autoplay + neon state
-      var pipelineFunnel = document.getElementById("pipelineFunnel");
-      var funnelSteps = Array.prototype.slice.call(document.querySelectorAll(".funnel-step"));
-      var funnelDetail = document.getElementById("funnelDetail");
-      var funnelDetailIndex = document.getElementById("funnelDetailIndex");
-      var funnelDetailTitle = document.getElementById("funnelDetailTitle");
-      var funnelDetailCopy = document.getElementById("funnelDetailCopy");
-      var funnelDetailOutput = document.getElementById("funnelDetailOutput");
-      var funnelAutoCount = document.getElementById("funnelAutoCount");
-      var funnelAutoProgress = document.getElementById("funnelAutoProgress");
-      var funnelAmbient = pipelineFunnel ? pipelineFunnel.querySelector(".funnel-ambient-media") : null;
-      var funnelAutoTimer = null;
-      var funnelResumeTimer = null;
-      var funnelIndex = 0;
-      var funnelVisible = false;
-      var pipelineReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-      function restartFunnelProgress() {
-        if (!pipelineFunnel || !funnelAutoProgress) return;
-
-        pipelineFunnel.classList.remove("is-auto-running");
-        void funnelAutoProgress.offsetWidth;
-
-        if (!pipelineReduceMotion.matches && funnelVisible) {
-          pipelineFunnel.classList.add("is-auto-running");
-        }
-      }
-
-      function animateFunnelDetail() {
-        if (!funnelDetail || pipelineReduceMotion.matches) return;
-        funnelDetail.classList.remove("is-funnel-animating");
-        void funnelDetail.offsetWidth;
-        funnelDetail.classList.add("is-funnel-animating");
-      }
-
-      function activateFunnelStep(step, options) {
-        if (!step) return;
-        options = options || {};
-
-        funnelIndex = Math.max(0, funnelSteps.indexOf(step));
-
-        funnelSteps.forEach(function (item) {
-          var active = item === step;
-          item.classList.toggle("is-active", active);
-          item.setAttribute("aria-selected", String(active));
-        });
-
-        var number = step.querySelector(".funnel-step-number");
-        if (funnelDetailIndex && number) funnelDetailIndex.textContent = number.textContent;
-        if (funnelDetailTitle) funnelDetailTitle.textContent = step.getAttribute("data-title") || "";
-        if (funnelDetailCopy) funnelDetailCopy.textContent = step.getAttribute("data-copy") || "";
-        if (funnelDetailOutput) funnelDetailOutput.textContent = step.getAttribute("data-output") || "";
-        if (funnelAutoCount) {
-          funnelAutoCount.textContent =
-            String(funnelIndex + 1).padStart(2, "0") + " / " +
-            String(funnelSteps.length).padStart(2, "0");
-        }
-
-        animateFunnelDetail();
-        restartFunnelProgress();
-
-        if (options.scrollIntoView && window.matchMedia("(max-width: 639px)").matches) {
-          try {
-            step.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-          } catch (e) {}
-        }
-      }
-
-      function stopFunnelAuto() {
-        if (funnelAutoTimer) {
-          window.clearTimeout(funnelAutoTimer);
-          funnelAutoTimer = null;
-        }
-        if (pipelineFunnel) pipelineFunnel.classList.remove("is-auto-running");
-      }
-
-      function scheduleFunnelAuto() {
-        stopFunnelAuto();
-        if (!funnelVisible || pipelineReduceMotion.matches || !funnelSteps.length || document.hidden) return;
-
-        restartFunnelProgress();
-
-        funnelAutoTimer = window.setTimeout(function () {
-          funnelIndex = (funnelIndex + 1) % funnelSteps.length;
-          activateFunnelStep(funnelSteps[funnelIndex], { scrollIntoView: true });
-          scheduleFunnelAuto();
-        }, 3400);
-      }
-
-      function pauseThenResumeFunnel() {
-        stopFunnelAuto();
-
-        if (funnelResumeTimer) window.clearTimeout(funnelResumeTimer);
-        funnelResumeTimer = window.setTimeout(function () {
-          scheduleFunnelAuto();
-        }, 6200);
-      }
-
-      funnelSteps.forEach(function (step) {
-        step.addEventListener("click", function () {
-          activateFunnelStep(step, { scrollIntoView: true });
-          pauseThenResumeFunnel();
-        });
-
-        if (finePointer) {
-          step.addEventListener("mouseenter", function () {
-            activateFunnelStep(step);
-            pauseThenResumeFunnel();
-          });
-        }
-      });
-
-      if (pipelineFunnel && "IntersectionObserver" in window) {
-        var funnelObserver = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            funnelVisible = entry.isIntersecting && entry.intersectionRatio > .28;
-
-            if (funnelAmbient) {
-              if (funnelVisible && !document.hidden && !pipelineReduceMotion.matches) {
-                var fp;
-                try { fp = funnelAmbient.play(); } catch (e) {}
-                if (fp && typeof fp.catch === "function") fp.catch(function () {});
-              } else {
-                try { funnelAmbient.pause(); } catch (e) {}
-              }
-            }
-
-            if (funnelVisible) scheduleFunnelAuto();
-            else stopFunnelAuto();
-          });
-        }, { threshold: [0, .28, .55] });
-
-        funnelObserver.observe(pipelineFunnel);
-      } else {
-        funnelVisible = true;
-        scheduleFunnelAuto();
-      }
-
-      document.addEventListener("visibilitychange", function () {
-        if (document.hidden) {
-          stopFunnelAuto();
-          if (funnelAmbient) {
-            try { funnelAmbient.pause(); } catch (e) {}
-          }
-        } else if (funnelVisible) {
-          if (funnelAmbient && !pipelineReduceMotion.matches) {
-            var fp;
-            try { fp = funnelAmbient.play(); } catch (e) {}
-            if (fp && typeof fp.catch === "function") fp.catch(function () {});
-          }
-          scheduleFunnelAuto();
-        }
-      });
-
-      if (typeof pipelineReduceMotion.addEventListener === "function") {
-        pipelineReduceMotion.addEventListener("change", function () {
-          if (pipelineReduceMotion.matches) stopFunnelAuto();
-          else if (funnelVisible) scheduleFunnelAuto();
-        });
-      }
-
-      if (funnelSteps.length) activateFunnelStep(funnelSteps[0]);
-
       // Contact form -> direct send + mail provider fallback
       var contactForm = document.getElementById("contactForm");
       var submitLabel = document.getElementById("submitLabel");
@@ -486,7 +302,14 @@
       function buildMailPayload() {
         var name = document.getElementById("name").value.trim();
         var email = document.getElementById("email").value.trim();
-        var projectType = document.getElementById("projectType").value.trim();
+        var brandUrlEl = document.getElementById("brandUrl");
+        var clientRoleEl = document.getElementById("clientRole");
+        var runningAdsEl = document.getElementById("runningAds");
+        var monthlyVolumeEl = document.getElementById("monthlyVolume");
+        var brandUrl = brandUrlEl ? brandUrlEl.value.trim() : "";
+        var clientRole = clientRoleEl ? clientRoleEl.value.trim() : "";
+        var runningAds = runningAdsEl ? runningAdsEl.value.trim() : "";
+        var monthlyVolume = monthlyVolumeEl ? monthlyVolumeEl.value.trim() : "";
         var message = document.getElementById("message").value.trim();
 
         var subjectName = name.replace(/[\r\n\t]/g, " ").replace(/\s+/g, " ").slice(0, 80);
@@ -494,8 +317,11 @@
         var body =
           "Hola Ulises,\n\n" +
           "Soy " + name + ".\n" +
-          "Mi email: " + email + "\n" +
-          "Proyecto: " + (projectType || "A definir") + "\n\n" +
+          "Email: " + email + "\n" +
+          "Web / Instagram: " + (brandUrl || "No informado") + "\n" +
+          "Perfil: " + (clientRole || "No informado") + "\n" +
+          "¿Pauta hoy en Meta/TikTok?: " + (runningAds || "No informado") + "\n" +
+          "Creativos por mes: " + (monthlyVolume || "No informado") + "\n\n" +
           message;
 
         return {
@@ -504,7 +330,10 @@
           body: body,
           name: name,
           email: email,
-          projectType: projectType || "A definir",
+          brandUrl: brandUrl || "No informado",
+          clientRole: clientRole || "No informado",
+          runningAds: runningAds || "No informado",
+          monthlyVolume: monthlyVolume || "No informado",
           message: message
         };
       }
@@ -595,7 +424,10 @@
             body: JSON.stringify({
               name: pendingMail.name,
               email: pendingMail.email,
-              project: pendingMail.projectType,
+              web_o_instagram: pendingMail.brandUrl,
+              perfil: pendingMail.clientRole,
+              pauta_meta_tiktok: pendingMail.runningAds,
+              creativos_por_mes: pendingMail.monthlyVolume,
               message: pendingMail.message,
               _subject: pendingMail.subject,
               _template: "table"
