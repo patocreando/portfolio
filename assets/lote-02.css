@@ -41,25 +41,6 @@
 .wl-list span{display:block;color:#a5b2ab;font-size:13px;line-height:1.55;margin-top:2px}
 @media(max-width:900px){.wl-card{grid-template-columns:1fr}}
 
-/* Caso: Club del Cóctel (versión condensada) */
-.club-compact-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,54px);align-items:center;padding:clamp(24px,3.6vw,44px);border:1px solid rgba(255,255,255,.1);border-radius:24px;background:linear-gradient(155deg,rgba(255,255,255,.032),rgba(12,17,18,.82))}
-.club-compact-kicker{margin:0 0 10px;color:#CFE65A;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
-.club-compact-title{margin:0;color:#f2f4ef;font-size:clamp(1.85rem,3.2vw,2.9rem);line-height:1.03;letter-spacing:-.045em;font-weight:700}
-.club-compact-title span{color:#9aa59f}
-.club-compact-copy{margin:14px 0 0;color:#b8c2bc;font-size:14.5px;line-height:1.68}
-.club-compact-specs{margin:14px 0 0;display:inline-block;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;color:#d8e1d9;font-size:11.5px;font-weight:600;letter-spacing:.06em}
-.club-compact-stages{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.club-compact-stages li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)}
-.club-compact-num{color:#CFE65A;font-size:11px;font-weight:750;line-height:1.5}
-.club-compact-stages strong{display:block;color:#eef2ea;font-size:13px;font-weight:650}
-.club-compact-stages span{display:block;color:#9ea9a3;font-size:12px;line-height:1.45;margin-top:2px}
-.club-compact-criterion{margin:20px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);color:#aeb9b3;font-size:13px;line-height:1.6}
-.club-compact-criterion strong{color:#f0f3ec}
-.club-compact-media{width:100%;max-width:300px;justify-self:center}
-.club-compact-media .up-slot{aspect-ratio:9/16;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
-@media(max-width:900px){.club-compact-card{grid-template-columns:1fr}.club-compact-media{max-width:260px}}
-@media(max-width:560px){.club-compact-stages{grid-template-columns:1fr}}
-
 /* Planes: Agencias y trabajo remoto */
 .pricing-agency-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:22px 0 14px;padding:18px 22px;border:1px solid rgba(207,230,90,.24);border-radius:14px;background:rgba(207,230,90,.045)}
 .pricing-agency-strip strong{display:block;color:#CFE65A;font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}

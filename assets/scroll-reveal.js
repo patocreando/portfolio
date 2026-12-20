@@ -37,7 +37,7 @@
       "#agencias .wl-card",
       "#projects .editorial-content",
       "#projects .project-meet-cta",
-      "#caseMyWay .club-compact-card",
+      "#caseMyWay .club-case-head",
       "#services .services-intro",
       "#services .service-card",
       "#launchOffer .pricing-packs-head",
