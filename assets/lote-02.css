@@ -30,13 +30,15 @@
 .wl-eyebrow{margin:0 0 12px;color:#CFE65A;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
 .wl-title{margin:0;color:#f2f4ef;font-size:clamp(1.9rem,3.4vw,3.1rem);line-height:1.03;letter-spacing:-.045em;font-weight:700}
 .wl-copy{margin:18px 0 0;color:#b8c2bc;font-size:clamp(14px,1.15vw,15.5px);line-height:1.72}
-.wl-cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:46px;padding:0 22px;border-radius:999px;background:#f0f3ed;color:#121816;font-size:13px;font-weight:700;text-decoration:none;transition:background .22s ease,transform .22s ease}
+.wl-cta{display:inline-flex;align-items:center;gap:8px;margin-top:26px;min-height:46px;padding:0 22px;border-radius:999px;background:#f0f3ed;color:#121816;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .22s ease,transform .22s ease}
 .wl-cta:hover,.wl-cta:focus-visible{background:#CFE65A;transform:translateY(-1px)}
 .wl-deliverables{padding:clamp(20px,2.6vw,30px);border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(12,17,18,.58)}
 .wl-deliverables-label{margin:0 0 16px;color:#9aa7a0;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .wl-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.wl-list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
-.wl-check{width:28px;height:28px;border-radius:999px;display:grid;place-items:center;background:rgba(207,230,90,.12);color:#CFE65A;border:1px solid rgba(207,230,90,.28)}
+.wl-list li{display:flex;align-items:flex-start;gap:12px;list-style:none}
+.wl-list li::before{content:none}
+.wl-check{flex-shrink:0;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;background:rgba(207,230,90,.12);color:#CFE65A;border:1px solid rgba(207,230,90,.28)}
+.wl-check svg{flex-shrink:0;display:block}
 .wl-list strong{display:block;color:#eef2ea;font-size:13.5px;font-weight:650;line-height:1.4}
 .wl-list span{display:block;color:#a5b2ab;font-size:13px;line-height:1.55;margin-top:2px}
 @media(max-width:900px){.wl-card{grid-template-columns:1fr}}
