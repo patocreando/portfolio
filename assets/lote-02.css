@@ -92,4 +92,64 @@
 /* Touch target >= 44px para enlace alternativo de correo */
 .mail-fallback-link{min-height:44px;padding:10px 4px;display:inline-flex;align-items:center;gap:6px}
 
+/* ==========================================================================
+   Pulido tipográfico y de tarjetas (web-app-development)
+   ========================================================================== */
+
+/* 1. Hero: escala, tracking, contraste y consistencia de CTAs */
+#top .hero-eyebrow{color:#b7c2bc;letter-spacing:.14em}
+#top .hero-lockup-title{letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+#top .hero-summary-minimal-copy{color:#d0d7d3;line-height:1.68;max-width:54ch}
+#top .pc-hero-pills{max-width:100%}
+#top .pc-hero-pills span{color:#d7e0da;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.04)}
+.hero-cta-secondary{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:0 18px;background:rgba(255,255,255,.03)}
+.hero-cta-secondary:hover,.hero-cta-secondary:focus-visible{border-color:rgba(207,230,90,.45);background:rgba(255,255,255,.07)}
+
+/* 2. White Label (#agencias): alineación izquierda consistente en mobile y desktop */
+.wl-card,.wl-deliverables,.wl-list li{text-align:left}
+.wl-title{letter-spacing:-.04em;text-wrap:balance}
+.wl-copy{max-width:56ch}
+@media(max-width:639px){
+  .wl-card{padding:22px 18px;gap:22px}
+  .wl-deliverables{padding:18px 16px}
+  .wl-copy{font-size:14px;line-height:1.65}
+}
+
+/* 3. Servicios (#services): títulos alineados, párrafos a la izquierda y aire en mobile */
+#services .services-title{text-wrap:balance;letter-spacing:-.045em}
+#services .service-card{text-align:left}
+#services .service-card-body{text-align:left}
+#services .service-card-body h3{text-wrap:balance;letter-spacing:-.03em}
+#services .service-card-body p{text-wrap:pretty}
+@media(min-width:1024px){
+  #services .service-card-body h3{min-height:2.4em}
+}
+@media(max-width:639px){
+  #services .service-card{padding:22px 20px}
+}
+
+/* 4. Planes (#launchOffer): listas alineadas a la izquierda, strip horizontal y disclaimer legible */
+#launchOffer .pricing-packs-head h3{text-wrap:balance;letter-spacing:-.045em}
+#launchOffer .pricing-pack{text-align:left}
+#launchOffer .pricing-pack-top{text-align:left}
+#launchOffer .pricing-pack-kicker{color:#b6c2bc;font-weight:650}
+#launchOffer .pricing-pack-list{text-align:left}
+#launchOffer .pricing-pack-list span{justify-content:flex-start;text-align:left;gap:10px}
+#launchOffer .pricing-pack-note{text-align:left;text-wrap:pretty}
+.pricing-agency-strip > div{flex:1 1 480px;text-align:left}
+.pricing-packs-disclaimer{text-align:left;max-width:74ch;color:#9ea9a3;line-height:1.68}
+
+/* 5. Cómo trabajamos (#method): alineación consistente y aire en mobile */
+#methodBriefTitle{text-wrap:balance;letter-spacing:-.04em}
+#method .pc-method-track > article{text-align:left}
+#method .pc-method-stage-copy{text-align:left}
+@media(max-width:760px){
+  #agencias .wl-card,#agencias .wl-card :is(h2,p,li,strong,span){text-align:left}
+  #method .pc-method-heading,#method .pc-method-heading :is(h2,p){text-align:left}
+  #method .pc-method-track{gap:8px}
+  #method .pc-method-track > article,#method .pc-method-track > article :is(h3,p){align-items:flex-start;text-align:left}
+  #method .pc-method-track > article{padding:18px 0}
+  #method .pc-method-bottom,#method .pc-method-bottom p{margin-top:24px;text-align:left}
+}
+
 
