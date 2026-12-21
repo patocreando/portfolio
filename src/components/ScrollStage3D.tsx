@@ -397,7 +397,7 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
   const haloGeometry = useMemo(() => new THREE.SphereGeometry(2.0, 36, 36), []);
   const ringInnerGeometry = useMemo(() => new THREE.TorusGeometry(3.1, 0.008, 12, 96), []);
   const ringOuterGeometry = useMemo(() => new THREE.TorusGeometry(4.2, 0.008, 12, 96), []);
-  const dustGeometry = useMemo(() => createStudioDustGeometry(72), []);
+  const dustGeometry = useMemo(() => createStudioDustGeometry(240), []);
   const dustTexture = useMemo(() => createSoftParticleTexture(), []);
 
   const bodyMaterial = useMemo(

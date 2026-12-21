@@ -141,7 +141,7 @@ export function HeroSection() {
       ref={heroRef}
       className="relative min-h-fit bg-transparent md:min-h-[170svh]"
     >
-      <div className="relative flex items-center overflow-x-clip pt-24 pb-16 md:sticky md:top-0 md:h-[100svh] md:py-0">
+      <div className="relative flex items-center overflow-x-clip pt-24 pb-16 md:sticky md:top-0 md:h-[100svh] md:pt-20 md:pb-6">
         <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-10 px-6 md:grid-cols-[1.12fr_0.88fr] lg:gap-16">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-[0.14em] text-[#9CA0A5] uppercase">

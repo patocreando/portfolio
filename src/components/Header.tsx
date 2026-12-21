@@ -4,7 +4,7 @@ import { BRAND_ASSETS } from '../lib/media';
 
 const NAV_LINKS = [
   { href: '#projects', id: 'projects', label: 'Proyectos' },
-  { href: '#case-club', id: 'case-club', label: 'Club del Cóctel' },
+  { href: '#case-club', id: 'case-club', label: 'Proceso' },
   { href: '#agencias', id: 'agencias', label: 'Agencias' },
   { href: '#launchOffer', id: 'launchOffer', label: 'Planes' },
 ] as const;
