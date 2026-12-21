@@ -7,7 +7,6 @@ import * as THREE from './assets/vendor/three/three.module.js';
   if (!heroSection || !stage || !fallbackPhone) return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion) return;
 
   // Skip 3D only on small mobile viewports or touch-only devices (keeps scaled/touch laptops enabled)
   const isMobile = window.matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)').matches;
@@ -23,7 +22,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
   bgCanvas.id = 'hero3dBg';
   bgCanvas.setAttribute('aria-hidden', 'true');
   bgCanvas.style.cssText =
-    'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0.85;';
+    'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0.9;';
   heroSection.insertBefore(bgCanvas, heroSection.firstChild);
 
   const bgRenderer = new THREE.WebGLRenderer({
@@ -38,7 +37,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
   const bgCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   bgCamera.position.z = 12;
 
-  const particleCount = 180;
+  const particleCount = 190;
   const positions = new Float32Array(particleCount * 3);
   const colors = new Float32Array(particleCount * 3);
   const limeCol = new THREE.Color(0xcfe65a);
@@ -47,7 +46,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
     positions[i * 3] = (Math.random() - 0.5) * 24;
     positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
     positions[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2;
-    const c = i % 3 === 0 ? limeCol : softCol;
+    const c = i % 2 === 0 ? limeCol : softCol;
     colors[i * 3] = c.r;
     colors[i * 3 + 1] = c.g;
     colors[i * 3 + 2] = c.b;
@@ -57,10 +56,10 @@ import * as THREE from './assets/vendor/three/three.module.js';
   particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const particleMat = new THREE.PointsMaterial({
-    size: 0.085,
+    size: 0.095,
     vertexColors: true,
     transparent: true,
-    opacity: 0.58,
+    opacity: 0.65,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -90,26 +89,26 @@ import * as THREE from './assets/vendor/three/three.module.js';
   });
   phoneRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   phoneRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  phoneRenderer.toneMappingExposure = 1.22;
+  phoneRenderer.toneMappingExposure = 1.24;
 
   const phoneScene = new THREE.Scene();
-  const phoneCamera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
-  phoneCamera.position.set(0, 0, 8.2);
+  const phoneCamera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+  phoneCamera.position.set(0, 0, 8.4);
 
   // Studio + Brand Lime Lighting
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
   phoneScene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff8ea, 2.5);
+  const keyLight = new THREE.DirectionalLight(0xfff8ea, 2.6);
   keyLight.position.set(4, 6, 6);
   phoneScene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xcfe65a, 3.4);
-  rimLight.position.set(-5, 2, -2);
+  const rimLight = new THREE.DirectionalLight(0xcfe65a, 4.0);
+  rimLight.position.set(-5, 2.5, -1.5);
   phoneScene.add(rimLight);
 
-  const fillLight = new THREE.PointLight(0xcfe65a, 1.4, 16);
-  fillLight.position.set(3, -3, 3);
+  const fillLight = new THREE.PointLight(0xcfe65a, 1.8, 16);
+  fillLight.position.set(3, -3, 3.5);
   phoneScene.add(fillLight);
 
   // Stage Root + Phone Group + Hook Variant Depth Layers
@@ -136,45 +135,63 @@ import * as THREE from './assets/vendor/three/three.module.js';
     return shape;
   }
 
+  function normalizeShapeUVs(geo, w, h) {
+    const pos = geo.attributes.position;
+    const uvs = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uvs[i * 2] = (pos.getX(i) + w / 2) / w;
+      uvs[i * 2 + 1] = (pos.getY(i) + h / 2) / h;
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  }
+
   // Chassis (titanium edge catches the lime rim light)
   const phoneW = 2.08;
   const phoneH = 4.26;
-  const phoneD = 0.22;
+  const phoneD = 0.24;
   const chassisShape = createRoundedRectShape(phoneW, phoneH, 0.28);
   const chassisGeo = new THREE.ExtrudeGeometry(chassisShape, {
     depth: phoneD,
     bevelEnabled: true,
-    bevelThickness: 0.04,
-    bevelSize: 0.035,
+    bevelThickness: 0.045,
+    bevelSize: 0.04,
     bevelSegments: 5,
   });
   chassisGeo.center();
 
   const chassisMat = new THREE.MeshStandardMaterial({
-    color: 0x262b32,
-    metalness: 0.9,
-    roughness: 0.22,
+    color: 0x2c323b,
+    metalness: 0.88,
+    roughness: 0.2,
   });
   const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
   phoneGroup.add(chassisMesh);
 
-  // Subtle #CFE65A rim accent around the phone silhouette
-  const rimEdges = new THREE.EdgesGeometry(chassisGeo, 28);
+  // Crisp #CFE65A rim accent around the phone silhouette
+  const rimEdges = new THREE.EdgesGeometry(chassisGeo, 24);
   const rimLine = new THREE.LineSegments(
     rimEdges,
-    new THREE.LineBasicMaterial({ color: 0xcfe65a, transparent: true, opacity: 0.28 })
+    new THREE.LineBasicMaterial({ color: 0xcfe65a, transparent: true, opacity: 0.48 })
   );
   phoneGroup.add(rimLine);
 
-  // Floating 3D Hook Variant Planes behind the phone ("1 cuerpo + varias aperturas")
-  function createVariantLayer(x, y, z, tiltY, opacity) {
+  // Floating 3D Hook Variant Planes behind the phone using lightweight existing .webp posters
+  const texLoader = new THREE.TextureLoader();
+  function createVariantLayer(posterUrl, x, y, z, tiltY, cardOpacity) {
     const g = new THREE.Group();
-    const shape = createRoundedRectShape(1.65, 3.3, 0.2);
+    const w = 1.62;
+    const h = 3.22;
+    const shape = createRoundedRectShape(w, h, 0.2);
     const fillGeo = new THREE.ShapeGeometry(shape);
+    normalizeShapeUVs(fillGeo, w, h);
+
+    const tex = texLoader.load(posterUrl);
+    tex.colorSpace = THREE.SRGBColorSpace;
     const fillMat = new THREE.MeshBasicMaterial({
-      color: 0x161b20,
+      map: tex,
+      color: 0xd9e0d2,
       transparent: true,
-      opacity: opacity,
+      opacity: cardOpacity,
       side: THREE.DoubleSide,
     });
     g.add(new THREE.Mesh(fillGeo, fillMat));
@@ -184,21 +201,42 @@ import * as THREE from './assets/vendor/three/three.module.js';
     const borderMat = new THREE.LineBasicMaterial({
       color: 0xcfe65a,
       transparent: true,
-      opacity: opacity + 0.28,
+      opacity: 0.72,
     });
-    g.add(new THREE.LineLoop(borderGeo, borderMat));
+    const border = new THREE.LineLoop(borderGeo, borderMat);
+    border.position.z = 0.01;
+    g.add(border);
 
     g.position.set(x, y, z);
     g.rotation.y = tiltY;
     return g;
   }
 
-  const hookLayerA = createVariantLayer(-0.92, 0.12, -0.85, 0.12, 0.26);
-  const hookLayerB = createVariantLayer(0.95, -0.14, -1.55, -0.14, 0.18);
+  const hookLayerA = createVariantLayer(
+    './assets/images/silo-campana-producto-recortado.webp?v=20261126-5',
+    -1.22,
+    0.16,
+    -1.05,
+    -0.22,
+    0.62
+  );
+  const hookLayerB = createVariantLayer(
+    './assets/images/mariana-omelette-ugc.webp?v=20261126-5',
+    1.18,
+    -0.18,
+    -1.65,
+    -0.38,
+    0.5
+  );
   stageGroup.add(hookLayerA);
   stageGroup.add(hookLayerB);
 
-  // Screen (9:16) with Video Texture + Poster fallback
+  // Screen (9:16): show poster immediately so screen is never black, then upgrade to VideoTexture once a frame is decoded
+  const posterTex = texLoader.load('./assets/images/hero-patocreando-poster.jpg', () => {
+    if (prefersReducedMotion) applyStaticPose();
+  });
+  posterTex.colorSpace = THREE.SRGBColorSpace;
+
   const video = document.createElement('video');
   video.src = './assets/videos/hero-patocreando.mp4';
   video.poster = './assets/images/hero-patocreando-poster.jpg';
@@ -206,8 +244,10 @@ import * as THREE from './assets/vendor/three/three.module.js';
   video.loop = true;
   video.muted = true;
   video.playsInline = true;
-  video.autoplay = true;
-  video.play().catch(() => {});
+  if (!prefersReducedMotion) {
+    video.autoplay = true;
+    video.play().catch(() => {});
+  }
 
   const videoTexture = new THREE.VideoTexture(video);
   videoTexture.colorSpace = THREE.SRGBColorSpace;
@@ -218,23 +258,23 @@ import * as THREE from './assets/vendor/three/three.module.js';
   const screenH = 4.02;
   const screenShape = createRoundedRectShape(screenW, screenH, 0.22);
   const screenGeo = new THREE.ShapeGeometry(screenShape);
-
-  // Normalize UVs for ShapeGeometry
-  const posAttr = screenGeo.attributes.position;
-  const uvs = new Float32Array(posAttr.count * 2);
-  for (let i = 0; i < posAttr.count; i++) {
-    const px = posAttr.getX(i);
-    const py = posAttr.getY(i);
-    uvs[i * 2] = (px + screenW / 2) / screenW;
-    uvs[i * 2 + 1] = (py + screenH / 2) / screenH;
-  }
-  screenGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  normalizeShapeUVs(screenGeo, screenW, screenH);
 
   const screenMat = new THREE.MeshBasicMaterial({
-    map: videoTexture,
+    map: posterTex,
   });
+  if (!prefersReducedMotion) {
+    const activateVideoTex = () => {
+      if (video.readyState >= 2 && screenMat.map !== videoTexture) {
+        screenMat.map = videoTexture;
+        screenMat.needsUpdate = true;
+      }
+    };
+    video.addEventListener('loadeddata', activateVideoTex, { once: true });
+    video.addEventListener('playing', activateVideoTex, { once: true });
+  }
   const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-  screenMesh.position.z = phoneD / 2 + 0.042;
+  screenMesh.position.z = phoneD / 2 + 0.052;
   phoneGroup.add(screenMesh);
 
   // Dynamic Island pill
@@ -242,7 +282,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
   const islandGeo = new THREE.ShapeGeometry(islandShape);
   const islandMat = new THREE.MeshBasicMaterial({ color: 0x050507 });
   const islandMesh = new THREE.Mesh(islandGeo, islandMat);
-  islandMesh.position.set(0, screenH / 2 - 0.16, phoneD / 2 + 0.045);
+  islandMesh.position.set(0, screenH / 2 - 0.16, phoneD / 2 + 0.056);
   phoneGroup.add(islandMesh);
 
   // Hand off to the original showreel player (with audio) instead of unmuting the texture
@@ -315,9 +355,25 @@ import * as THREE from './assets/vendor/three/three.module.js';
   let heroVisible = true;
   let rafId = 0;
 
+  function applyStaticPose() {
+    phoneGroup.rotation.y = -0.32;
+    phoneGroup.rotation.x = 0.06;
+    hookLayerA.position.set(-1.24, 0.16, -1.05);
+    hookLayerA.rotation.y = -0.18;
+    hookLayerB.position.set(1.22, -0.18, -1.65);
+    hookLayerB.rotation.y = -0.4;
+    bgRenderer.render(bgScene, bgCamera);
+    phoneRenderer.render(phoneScene, phoneCamera);
+  }
+
   function animate() {
     if (!heroVisible || showreelOpen) {
       rafId = 0;
+      return;
+    }
+    if (prefersReducedMotion) {
+      rafId = 0;
+      applyStaticPose();
       return;
     }
     rafId = requestAnimationFrame(animate);
@@ -330,17 +386,17 @@ import * as THREE from './assets/vendor/three/three.module.js';
     particles.rotation.x = currentMouseY * 0.05 + scrollProgress * 0.35;
 
     stageGroup.position.y = Math.sin(t * 1.4) * 0.08 - scrollProgress * 0.65;
-    phoneGroup.rotation.y = -0.3 + currentMouseX * 0.34 + scrollProgress * 0.95;
+    phoneGroup.rotation.y = -0.32 + currentMouseX * 0.34 + scrollProgress * 0.95;
     phoneGroup.rotation.x = 0.07 + currentMouseY * 0.18 - scrollProgress * 0.25;
     phoneGroup.rotation.z = Math.sin(t * 0.9) * 0.02 - currentMouseX * 0.04;
 
-    hookLayerA.position.x = -0.98 - currentMouseX * 0.26 - scrollProgress * 0.45;
+    hookLayerA.position.x = -1.24 - currentMouseX * 0.26 - scrollProgress * 0.45;
     hookLayerA.position.y = 0.16 + Math.cos(t * 1.1) * 0.07 - currentMouseY * 0.12;
     hookLayerA.rotation.y = -0.18 + currentMouseX * 0.22;
 
-    hookLayerB.position.x = 0.98 - currentMouseX * 0.36 + scrollProgress * 0.45;
-    hookLayerB.position.y = -0.16 + Math.sin(t * 1.0) * 0.07 - currentMouseY * 0.16;
-    hookLayerB.rotation.y = -0.38 + currentMouseX * 0.22;
+    hookLayerB.position.x = 1.22 - currentMouseX * 0.36 + scrollProgress * 0.45;
+    hookLayerB.position.y = -0.18 + Math.sin(t * 1.0) * 0.07 - currentMouseY * 0.16;
+    hookLayerB.rotation.y = -0.4 + currentMouseX * 0.22;
 
     const heroCopy = heroSection.querySelector('.hero-copy');
     if (heroCopy) {
@@ -362,7 +418,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
       heroVisible = isIntersecting && !showreelOpen;
       if (heroVisible) {
         if (!rafId) animate();
-        if (video.paused && !otherVideoActive()) video.play().catch(() => {});
+        if (!prefersReducedMotion && video.paused && !otherVideoActive()) video.play().catch(() => {});
       } else if (!video.paused) {
         video.pause();
       }
@@ -370,6 +426,11 @@ import * as THREE from './assets/vendor/three/three.module.js';
     { threshold: 0.05 }
   );
   heroObserver.observe(heroSection);
+
+  if (prefersReducedMotion) {
+    video.addEventListener('loadeddata', applyStaticPose, { once: true });
+    setTimeout(applyStaticPose, 350);
+  }
 
   // Any real video playing pauses the decorative texture (and it stays paused until scrolled back with nothing playing)
   document.addEventListener(
