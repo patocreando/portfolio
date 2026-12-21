@@ -39,7 +39,7 @@ for (const m of liveHtml.matchAll(/(?:src|data-src|data-poster|data-opening-src|
 
 // Hero
 assert.ok(liveHtml.includes('data-src="./assets/videos/hero-patocreando.mp4"'), "hero showreel slot");
-assert.ok(hero3d.includes("(max-width: 1023px), (pointer: coarse)"), "3D skipped on mobile");
+assert.ok(hero3d.includes("(max-width: 767px), (hover: none) and (pointer: coarse)"), "3D skipped on mobile");
 assert.ok(hero3d.includes("Ver showreel 2026"), "desktop 3D keeps showreel button");
 assert.ok(hero3d.includes("otherVideoActive()"), "texture never resumes over another video");
 

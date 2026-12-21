@@ -9,8 +9,8 @@ import * as THREE from './assets/vendor/three/three.module.js';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReducedMotion) return;
 
-  // Mobile/touch keeps the original showreel phone only (no second phone, no extra 7 MB download)
-  const isMobile = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+  // Skip 3D only on small mobile viewports or touch-only devices (keeps scaled/touch laptops enabled)
+  const isMobile = window.matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)').matches;
   if (isMobile) return;
 
   // Test WebGL support
