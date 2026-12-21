@@ -310,7 +310,7 @@ export function ReelsGallerySection() {
             )}
 
             {/* Center active PhoneMockup (ZERO transform/filter/backdrop-filter on any ancestor) */}
-            <div className="flex flex-col items-center">
+            <div key={activeItem.id} className="animate-reel-slide flex flex-col items-center">
               <PhoneMockup>
                 <PureReel
                   key={activeItem.id}
