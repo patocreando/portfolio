@@ -1,7 +1,7 @@
-import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_REELS, SILO_OPENINGS } from '../lib/media';
-import { stopAllVideos } from '../lib/videoCoordinator';
+import { getActiveVideoId, stopAllVideos, subscribePlayClaim } from '../lib/videoCoordinator';
 import { PhoneMockup } from './PhoneMockup';
 import { PureReel } from './PureReel';
 
@@ -109,8 +109,16 @@ export function ReelsGallerySection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [siloOpening, setSiloOpening] = useState<SiloOpeningKey>('A');
   const [siloPlayToken, setSiloPlayToken] = useState(0);
+  const [isDeckHovered, setIsDeckHovered] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(() => Boolean(getActiveVideoId()));
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return subscribePlayClaim((activeId) => {
+      setIsVideoPlaying(Boolean(activeId));
+    });
+  }, []);
 
   const filteredItems =
     filter === 'todos'
@@ -194,6 +202,20 @@ export function ReelsGallerySection() {
     }
   };
 
+  // Auto-slide every 4.5s when idle (pauses on hover, active video, or reduced motion)
+  useEffect(() => {
+    if (isDeckHovered || isVideoPlaying || total <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActiveIndex((prev) => (prev + 1) % total);
+      setSiloPlayToken(0);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [isDeckHovered, isVideoPlaying, total]);
+
   return (
     <section
       id="projects"
@@ -247,6 +269,8 @@ export function ReelsGallerySection() {
           tabIndex={0}
           aria-roledescription="carrusel"
           aria-label="Escenario interactivo de reels en 9:16"
+          onMouseEnter={() => setIsDeckHovered(true)}
+          onMouseLeave={() => setIsDeckHovered(false)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           className="relative mx-auto mt-10 max-w-[1040px] outline-none focus-visible:ring-1 focus-visible:ring-[#CFE65A]/45 focus-visible:rounded-3xl lg:mt-12"

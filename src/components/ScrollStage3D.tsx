@@ -533,17 +533,17 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
     // Subtle viewport scaling for horizontal offsets on compact tablets/laptops
     const widthScale = state.size.width >= 1200 ? 1.0 : 0.78;
 
-    // Camera choreography + subtle pointer parallax
+    // Camera choreography + subtle pointer parallax + clear scroll dolly
     state.camera.position.set(
-      frame.camX + px * 0.24,
-      frame.camY - py * 0.16,
-      frame.camZ,
+      frame.camX + px * 0.28 + Math.sin(s * Math.PI) * 0.65,
+      frame.camY - py * 0.18 - s * 0.45,
+      frame.camZ - s * 1.35,
     );
     state.camera.lookAt(frame.lookX * widthScale, frame.lookY, frame.lookZ);
 
     // Directional studio key light sweep across chapters + pointer response
-    const azimuth = frame.lightAzimuth + Math.sin(t * 0.22) * 0.14 + px * 0.3;
-    const elevation = frame.lightElevation + Math.cos(t * 0.18) * 0.07 - py * 0.2;
+    const azimuth = frame.lightAzimuth + s * 1.6 + Math.sin(t * 0.22) * 0.14 + px * 0.35;
+    const elevation = frame.lightElevation + Math.cos(t * 0.18) * 0.07 - py * 0.22;
     lightDirRef.current
       .set(
         Math.cos(elevation) * Math.sin(azimuth),
@@ -561,19 +561,19 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
     haloMaterial.uniforms.uVelocity.value = absVel;
 
     // Accumulate organic orbital momentum from scroll velocity
-    spinAccumulatorRef.current += dt * (0.09 + absVel * 0.85) * (vel >= 0 ? 1 : -0.65);
+    spinAccumulatorRef.current += dt * (0.09 + absVel * 1.2) * (vel >= 0 ? 1 : -0.65);
 
     if (groupRef.current) {
       groupRef.current.position.set(
-        frame.groupX * widthScale + px * 0.12,
+        frame.groupX * widthScale + px * 0.14,
         frame.groupY - py * 0.08 + Math.sin(t * 0.35) * 0.06,
         frame.groupZ,
       );
     }
 
     if (monolithRef.current) {
-      monolithRef.current.rotation.y = t * 0.065 + s * 1.15 + spinAccumulatorRef.current * 0.25;
-      monolithRef.current.rotation.x = 0.12 - s * 0.32 + vel * 0.12;
+      monolithRef.current.rotation.y = t * 0.065 + s * 2.4 + spinAccumulatorRef.current * 0.35;
+      monolithRef.current.rotation.x = 0.12 - s * 0.65 + vel * 0.16;
     }
 
     if (ringInnerRef.current) {
