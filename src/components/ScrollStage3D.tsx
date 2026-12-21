@@ -195,7 +195,6 @@ function canUseGlobalWebGL(): boolean {
   if (typeof window === 'undefined') return false;
   if (window.innerWidth < 768) return false;
   if (window.matchMedia('(pointer: coarse)').matches) return false;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   const cores = typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 4;
   if (cores <= 2) return false;
   const conn = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
