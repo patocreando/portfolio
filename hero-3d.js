@@ -243,20 +243,25 @@ import * as THREE from './assets/vendor/three/three.module.js';
   window.addEventListener('resize', handleResize);
   handleResize();
 
-  // --- 5. Animation Loop ---
+  // --- 5. Animation Loop (paused when Hero is off-screen to save RAM/GPU) ---
   const clock = new THREE.Clock();
+  let heroVisible = true;
+  let rafId = 0;
+
   function animate() {
-    requestAnimationFrame(animate);
+    if (!heroVisible) {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
     currentMouseX += (targetMouseX - currentMouseX) * 0.06;
     currentMouseY += (targetMouseY - currentMouseY) * 0.06;
 
-    // Background particles drift
     particles.rotation.y = t * 0.03 + currentMouseX * 0.08;
     particles.rotation.x = currentMouseY * 0.05 + scrollProgress * 0.35;
 
-    // Phone 3D pose: idle float + mouse parallax + scroll turn
     phoneGroup.position.y = Math.sin(t * 1.4) * 0.08 - scrollProgress * 0.6;
     phoneGroup.rotation.y = -0.22 + currentMouseX * 0.28 + scrollProgress * 0.9;
     phoneGroup.rotation.x = 0.06 + currentMouseY * 0.16 - scrollProgress * 0.25;
@@ -270,5 +275,34 @@ import * as THREE from './assets/vendor/three/three.module.js';
     bgRenderer.render(bgScene, bgCamera);
     phoneRenderer.render(phoneScene, phoneCamera);
   }
+
+  const heroObserver = new IntersectionObserver(
+    (entries) => {
+      const isIntersecting = entries[0]?.isIntersecting ?? true;
+      heroVisible = isIntersecting;
+      if (heroVisible) {
+        if (!rafId) animate();
+        if (video.paused) video.play().catch(() => {});
+      } else {
+        if (!video.paused) video.pause();
+      }
+    },
+    { threshold: 0.05 }
+  );
+  heroObserver.observe(heroSection);
+
+  // Enforce single active <video> at a time across the page to keep RAM low
+  document.addEventListener(
+    'play',
+    (e) => {
+      const active = e.target;
+      if (!(active instanceof HTMLVideoElement)) return;
+      document.querySelectorAll('video').forEach((v) => {
+        if (v !== active && !v.paused) v.pause();
+      });
+    },
+    true
+  );
+
   animate();
 })();

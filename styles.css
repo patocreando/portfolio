@@ -1946,3 +1946,19 @@ button {
     box-shadow: 0 12px 30px -8px rgba(255, 216, 155, 0.35);
   }
 }
+
+/* Lightweight CSS 3D depth & hover polish for project cards */
+@media (prefers-reduced-motion: no-preference) {
+  #projectGrid > article,
+  .case-study-card,
+  .wl-card {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.32s ease;
+    will-change: transform;
+  }
+  #projectGrid > article:hover,
+  .case-study-card:hover,
+  .wl-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px -16px rgba(138, 160, 255, 0.18);
+  }
+}
