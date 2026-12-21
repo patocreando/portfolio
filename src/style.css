@@ -1,0 +1,275 @@
+/*
+ * Two layouts in one page. Without the class `staged` it is a plain, readable document: that is
+ * what people get with no WebGL, with a lost context, or if anything fails. `main.ts` adds `staged`
+ * once the 3D can run, and then the canvas fills the screen and each .line appears at its moment.
+ */
+
+:root {
+  --ink: #f0ece4;
+  --ink-soft: #f0ece49e;
+  --ground: #050608;
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  color-scheme: dark;
+  background: var(--ground);
+  color: var(--ink);
+  font: 300 clamp(1rem, 0.9rem + 0.3vw, 1.15rem) / 1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* places the script moves focus to (main, sections) are not controls: no ring round them */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--ink-soft);
+  border-radius: 999px;
+  padding: 0.6em 1.3em;
+  cursor: pointer;
+  transition: background 0.3s var(--ease);
+}
+
+button:hover {
+  background: #f0ece41a;
+}
+
+.figures {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- the plain document ---- */
+
+#stage {
+  display: none;
+}
+
+.hud {
+  padding: var(--gutter);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 a {
+  text-decoration: none;
+}
+
+main {
+  max-width: 38rem;
+  padding: 0 var(--gutter) 20vh;
+}
+
+section {
+  padding: 12vh 0 0;
+}
+
+h2 {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.title {
+  margin: 0 0 0.6em;
+  font-size: clamp(1.6rem, 1.1rem + 2.4vw, 3.2rem);
+  font-weight: 250;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hint,
+.about {
+  color: var(--ink-soft);
+}
+
+.hint {
+  display: none;
+}
+
+.sound[aria-pressed='true'] {
+  background: #f0ece426;
+}
+
+/* ---- the door ---- */
+
+.gate {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: var(--ground);
+  transition: opacity 1.4s var(--ease);
+}
+
+.gate[hidden] {
+  display: none;
+}
+
+.gate.opened {
+  opacity: 0;
+}
+
+.gate [data-progress] {
+  font-size: 2.4rem;
+  font-weight: 200;
+  margin: 0;
+}
+
+.gate [data-ready] {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gate [data-ready][hidden] {
+  display: none;
+}
+
+.gated body {
+  overflow: hidden;
+}
+
+/* ---- the staged version ---- */
+
+.staged #stage {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.staged main {
+  position: relative;
+  max-width: none;
+  padding: 0;
+  pointer-events: none;
+}
+
+/* the scroll length of each chapter comes from its number of camera keys */
+.staged section {
+  height: calc(var(--keys) * 120svh);
+  padding: 0;
+}
+
+.staged section:last-child {
+  height: calc(var(--keys) * 120svh + 100svh);
+}
+
+/* headings stay for screen readers and search engines */
+.staged h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* text without boxes: light, large, with a soft shadow so it holds on any background */
+.staged .line {
+  position: fixed;
+  bottom: calc(var(--gutter) * 1.6);
+  left: var(--gutter);
+  max-width: min(34rem, 80vw);
+  opacity: var(--presence, 0);
+  translate: 0 calc((1 - var(--presence, 0)) * 28px * var(--way, 1));
+  text-shadow: 0 0 40px #0009, 0 0 12px #0006;
+}
+
+.staged .right {
+  left: auto;
+  right: var(--gutter);
+  text-align: right;
+}
+
+.staged .opening,
+.staged .closing {
+  left: 50%;
+  bottom: 50%;
+  translate: -50% calc(50% + (1 - var(--presence, 0)) * 28px * var(--way, 1));
+  text-align: center;
+}
+
+/* invisible text must not catch taps: only the line on stage takes the pointer */
+.staged .line.live a {
+  pointer-events: auto;
+}
+
+.staged .hint {
+  display: block;
+}
+
+.staged .hud {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.staged .hud a,
+.staged .hud button {
+  pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+  .staged .line,
+  .staged .right {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 10svh;
+    text-align: left;
+  }
+
+  .staged .opening,
+  .staged .closing {
+    translate: 0 calc((1 - var(--presence, 0)) * 28px * var(--way, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staged .line {
+    translate: none;
+  }
+
+  .staged .opening,
+  .staged .closing {
+    translate: -50% 50%;
+  }
+
+  .gate,
+  button {
+    transition: none;
+  }
+}
