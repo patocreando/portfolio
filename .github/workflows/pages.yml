@@ -28,26 +28,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install portable FFmpeg
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --disable-pip-version-check --break-system-packages imageio-ffmpeg
-          python3 - <<'PY' >> "$GITHUB_ENV"
-          import imageio_ffmpeg
-          print("FFMPEG_BIN=" + imageio_ffmpeg.get_ffmpeg_exe())
-          PY
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
 
-      - name: Build mobile-compatible video assets
-        run: python3 scripts/optimize_public_mobile_videos.py
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
 
-      - name: Stage public files only
-        run: |
-          node scripts/stage-pages.mjs
-          test -f _site/index.html
-          test ! -e _site/scripts
-          test ! -e _site/.github
-          test ! -e _site/README.md
+      - name: Build Vite app
+        run: npm run build
 
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
@@ -57,7 +47,7 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: _site
+          path: dist
 
       - name: Deploy
         id: deployment
