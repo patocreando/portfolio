@@ -442,7 +442,7 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
       new THREE.MeshBasicMaterial({
         color: '#CFE65A',
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.24,
         depthWrite: false,
       }),
     [],
@@ -453,7 +453,7 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
       new THREE.MeshBasicMaterial({
         color: '#F3F5F6',
         transparent: true,
-        opacity: 0.08,
+        opacity: 0.16,
         depthWrite: false,
       }),
     [],
@@ -462,11 +462,11 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
   const dustMaterial = useMemo(
     () =>
       new THREE.PointsMaterial({
-        size: 0.08,
+        size: 0.11,
         map: dustTexture ?? undefined,
         vertexColors: true,
         transparent: true,
-        opacity: 0.28,
+        opacity: 0.58,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: true,
@@ -533,17 +533,17 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
     // Subtle viewport scaling for horizontal offsets on compact tablets/laptops
     const widthScale = state.size.width >= 1200 ? 1.0 : 0.78;
 
-    // Camera choreography + subtle pointer parallax + clear scroll dolly
+    // Camera choreography + subtle pointer parallax + clear scroll dolly & orbit
     state.camera.position.set(
-      frame.camX + px * 0.28 + Math.sin(s * Math.PI) * 0.65,
-      frame.camY - py * 0.18 - s * 0.45,
-      frame.camZ - s * 1.35,
+      frame.camX + px * 0.32 + Math.sin(s * Math.PI * 1.5) * 1.35,
+      frame.camY - py * 0.22 - s * 0.75,
+      frame.camZ - s * 2.6,
     );
     state.camera.lookAt(frame.lookX * widthScale, frame.lookY, frame.lookZ);
 
     // Directional studio key light sweep across chapters + pointer response
-    const azimuth = frame.lightAzimuth + s * 1.6 + Math.sin(t * 0.22) * 0.14 + px * 0.35;
-    const elevation = frame.lightElevation + Math.cos(t * 0.18) * 0.07 - py * 0.22;
+    const azimuth = frame.lightAzimuth + s * 2.4 + Math.sin(t * 0.22) * 0.14 + px * 0.38;
+    const elevation = frame.lightElevation + Math.cos(t * 0.18) * 0.07 - py * 0.24;
     lightDirRef.current
       .set(
         Math.cos(elevation) * Math.sin(azimuth),
@@ -561,19 +561,19 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
     haloMaterial.uniforms.uVelocity.value = absVel;
 
     // Accumulate organic orbital momentum from scroll velocity
-    spinAccumulatorRef.current += dt * (0.09 + absVel * 1.2) * (vel >= 0 ? 1 : -0.65);
+    spinAccumulatorRef.current += dt * (0.09 + absVel * 1.4) * (vel >= 0 ? 1 : -0.65);
 
     if (groupRef.current) {
       groupRef.current.position.set(
-        frame.groupX * widthScale + px * 0.14,
-        frame.groupY - py * 0.08 + Math.sin(t * 0.35) * 0.06,
+        frame.groupX * widthScale + px * 0.18,
+        frame.groupY - py * 0.1 + Math.sin(t * 0.35) * 0.06,
         frame.groupZ,
       );
     }
 
     if (monolithRef.current) {
-      monolithRef.current.rotation.y = t * 0.065 + s * 2.4 + spinAccumulatorRef.current * 0.35;
-      monolithRef.current.rotation.x = 0.12 - s * 0.65 + vel * 0.16;
+      monolithRef.current.rotation.y = t * 0.065 + s * 3.1 + spinAccumulatorRef.current * 0.4;
+      monolithRef.current.rotation.x = 0.12 - s * 0.85 + vel * 0.18;
     }
 
     if (ringInnerRef.current) {
@@ -589,10 +589,10 @@ function ContinuousSculptureRig({ metricsRef }: StageRigProps) {
     }
 
     if (dustRef.current) {
-      // Vertical scroll parallax + subtle pointer depth drift
-      dustRef.current.position.y = (s - 0.5) * 4.4;
-      dustRef.current.position.x = -px * 0.28;
-      dustRef.current.rotation.y = t * 0.015 + s * 0.22;
+      // Strong vertical scroll parallax + subtle pointer depth drift
+      dustRef.current.position.y = (s - 0.5) * 8.5;
+      dustRef.current.position.x = -px * 0.35;
+      dustRef.current.rotation.y = t * 0.015 + s * 0.45;
     }
   });
 
