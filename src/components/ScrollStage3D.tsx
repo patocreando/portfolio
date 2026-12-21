@@ -119,16 +119,19 @@ const BODY_FRAGMENT_SHADER = /* glsl */ `
     vec3 V = normalize(cameraPosition - vWorldPosition);
     vec3 L = normalize(uLightDir);
 
-    // Charcoal (#0F1215) -> Graphite (#24282D) studio directional lighting
+    // Planetary day/night terminator + subtle equatorial bands
     float nDotL = dot(N, L);
-    float diffuse = smoothstep(-0.22, 0.92, nDotL);
+    float diffuse = smoothstep(-0.18, 0.85, nDotL);
 
+    float latBands = 0.5 + 0.5 * sin(baseN.y * 14.0 + vRelief * 3.4);
     vec3 fillDir = normalize(vec3(-0.68, 0.25, 0.42));
     float fill = max(dot(N, fillDir), 0.0) * 0.14;
 
-    vec3 surface = mix(uCharcoal * 0.86, uGraphite * 1.2, diffuse);
+    vec3 darkCrust = mix(uCharcoal * 0.78, uGraphite * 0.95, latBands * 0.45);
+    vec3 litCrust = mix(uGraphite * 1.15, uGraphite * 1.45 + uLime * 0.06, latBands * 0.65);
+    vec3 surface = mix(darkCrust, litCrust, diffuse);
     surface += vec3(0.03, 0.036, 0.042) * fill;
-    surface *= (0.92 + vRelief * 0.16);
+    surface *= (0.90 + vRelief * 0.20);
 
     // Clean studio specular highlight
     vec3 H = normalize(L + V);
