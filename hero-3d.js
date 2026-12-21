@@ -9,6 +9,10 @@ import * as THREE from './assets/vendor/three/three.module.js';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReducedMotion) return;
 
+  // Mobile/touch keeps the original showreel phone only (no second phone, no extra 7 MB download)
+  const isMobile = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+  if (isMobile) return;
+
   // Test WebGL support
   const testCanvas = document.createElement('canvas');
   const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl');
@@ -192,13 +196,27 @@ import * as THREE from './assets/vendor/three/three.module.js';
   islandMesh.position.set(0, screenH / 2 - 0.16, phoneD / 2 + 0.035);
   phoneGroup.add(islandMesh);
 
-  // Subtle floating badge / audio hint on click
-  phoneCanvas.addEventListener('click', () => {
-    if (video.paused) {
-      video.play().catch(() => {});
-    }
-    video.muted = !video.muted;
-  });
+  // Hand off to the original showreel player (with audio) instead of unmuting the texture
+  let showreelOpen = false;
+  function openShowreel() {
+    showreelOpen = true;
+    try { video.pause(); } catch (err) {}
+    phoneCanvas.style.display = 'none';
+    showreelBtn.hidden = true;
+    fallbackPhone.style.display = '';
+    const slot = fallbackPhone.querySelector('[data-up-slot]');
+    if (slot && window.UnifiedPlayer) window.UnifiedPlayer.playSlot(slot);
+  }
+
+  const showreelBtn = document.createElement('button');
+  showreelBtn.type = 'button';
+  showreelBtn.className = 'hero3d-showreel-btn';
+  showreelBtn.innerHTML =
+    '<span aria-hidden="true">\u25B6</span><span><strong>Ver showreel 2026</strong><small>9:16 · 0:22 · Con audio</small></span>';
+  audioStack.appendChild(showreelBtn);
+
+  phoneCanvas.addEventListener('click', openShowreel);
+  showreelBtn.addEventListener('click', openShowreel);
 
   // --- 3. Interaction State (Mouse + Scroll) ---
   let targetMouseX = 0;
@@ -249,7 +267,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
   let rafId = 0;
 
   function animate() {
-    if (!heroVisible) {
+    if (!heroVisible || showreelOpen) {
       rafId = 0;
       return;
     }
@@ -276,30 +294,31 @@ import * as THREE from './assets/vendor/three/three.module.js';
     phoneRenderer.render(phoneScene, phoneCamera);
   }
 
+  function otherVideoActive() {
+    const active = window.UnifiedPlayer && window.UnifiedPlayer.getActiveVideo();
+    return Boolean(active && !active.paused);
+  }
+
   const heroObserver = new IntersectionObserver(
     (entries) => {
       const isIntersecting = entries[0]?.isIntersecting ?? true;
-      heroVisible = isIntersecting;
+      heroVisible = isIntersecting && !showreelOpen;
       if (heroVisible) {
         if (!rafId) animate();
-        if (video.paused) video.play().catch(() => {});
-      } else {
-        if (!video.paused) video.pause();
+        if (video.paused && !otherVideoActive()) video.play().catch(() => {});
+      } else if (!video.paused) {
+        video.pause();
       }
     },
     { threshold: 0.05 }
   );
   heroObserver.observe(heroSection);
 
-  // Enforce single active <video> at a time across the page to keep RAM low
+  // Any real video playing pauses the decorative texture (and it stays paused until scrolled back with nothing playing)
   document.addEventListener(
     'play',
     (e) => {
-      const active = e.target;
-      if (!(active instanceof HTMLVideoElement)) return;
-      document.querySelectorAll('video').forEach((v) => {
-        if (v !== active && !v.paused) v.pause();
-      });
+      if (e.target instanceof HTMLVideoElement && e.target !== video && !video.paused) video.pause();
     },
     true
   );

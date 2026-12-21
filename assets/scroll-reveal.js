@@ -35,9 +35,12 @@
   function collectTargets() {
     var selectors = [
       "#agencias .wl-card",
+      "#projects .max-w-4xl > .section-reveal",
       "#projects .editorial-content",
+      "#projects .editorial-gallery-divider",
       "#projects .project-meet-cta",
       "#caseMyWay .club-case-head",
+      "#caseMyWay .club-workflow-side",
       "#services .services-intro",
       "#services .service-card",
       "#launchOffer .pricing-packs-head",

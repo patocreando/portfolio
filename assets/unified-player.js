@@ -147,6 +147,104 @@
     }
   }
 
+  /* Stop the active video when it scrolls out of view (frees RAM, avoids audio off-screen). */
+  var viewportObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i += 1) {
+          var slot = entries[i].target;
+          if (!entries[i].isIntersecting && slot === activeSlot) stopSlot(slot);
+        }
+      }, { threshold: 0 })
+    : null;
+
+  /* Muted 3-second loop on hover for project cards (desktop pointers only). */
+  var PREVIEW_SECONDS = 3;
+  function previewAllowed() {
+    if (!window.matchMedia) return false;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return false;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    var conn = navigator.connection;
+    if (conn && conn.saveData) return false;
+    return true;
+  }
+
+  function soundPlaying() {
+    return Boolean(activeVideo && !activeVideo.paused && !activeVideo.muted);
+  }
+
+  function stopPreview(slot) {
+    var preview = slot.querySelector("video.up-preview");
+    if (preview) releaseVideo(preview);
+    slot.classList.remove("is-previewing");
+  }
+
+  function startPreview(slot) {
+    if (!previewAllowed() || soundPlaying()) return;
+    if (slot.classList.contains("is-playing") || slot.querySelector("video.up-preview")) return;
+    var src = slot.getAttribute("data-src");
+    if (!src) return;
+    var preview = document.createElement("video");
+    preview.className = "up-preview";
+    preview.muted = true;
+    preview.defaultMuted = true;
+    preview.playsInline = true;
+    preview.setAttribute("playsinline", "");
+    preview.setAttribute("aria-hidden", "true");
+    preview.preload = "auto";
+    preview.src = src;
+    preview.addEventListener("timeupdate", function () {
+      if (preview.currentTime >= PREVIEW_SECONDS) preview.currentTime = 0;
+    });
+    slot.appendChild(preview);
+    slot.classList.add("is-previewing");
+    var p = preview.play();
+    if (p && typeof p.catch === "function") p.catch(function () { stopPreview(slot); });
+  }
+
+  function isCardSlot(slot) {
+    return Boolean(slot.closest(".editorial-media-stack, .project-item"));
+  }
+
+  /* Opening switcher: buttons with data-opening-src inside the same case swap the slot source. */
+  function bindOpenings(root) {
+    var groups = root.querySelectorAll("[data-openings]");
+    for (var g = 0; g < groups.length; g += 1) {
+      (function (group) {
+        if (group.dataset.openingsBound === "1") return;
+        group.dataset.openingsBound = "1";
+        var scope = group.closest("article") || group.parentElement;
+        var slot = scope && scope.querySelector("[data-up-slot]");
+        if (!slot) return;
+        var buttons = group.querySelectorAll("[data-opening-src]");
+        for (var b = 0; b < buttons.length; b += 1) {
+          buttons[b].addEventListener("click", function (event) {
+            var btn = event.currentTarget;
+            if (btn.getAttribute("aria-pressed") === "true") return;
+            for (var k = 0; k < buttons.length; k += 1) buttons[k].setAttribute("aria-pressed", "false");
+            btn.setAttribute("aria-pressed", "true");
+            var wasPlaying = slot.classList.contains("is-playing");
+            stopPreview(slot);
+            stopSlot(slot);
+            slot.setAttribute("data-src", btn.getAttribute("data-opening-src"));
+            var poster = btn.getAttribute("data-opening-poster");
+            if (poster) {
+              slot.setAttribute("data-poster", poster);
+              var img = slot.querySelector(".up-poster");
+              if (img) img.src = poster;
+            }
+            var meta = btn.getAttribute("data-opening-meta");
+            if (meta) {
+              slot.setAttribute("data-video-meta", meta);
+              var small = slot.querySelector(".up-play-copy small");
+              if (small) small.textContent = meta;
+            }
+            if (wasPlaying) playSlot(slot);
+          });
+        }
+      })(groups[g]);
+    }
+  }
+
   function bindSlot(slot) {
     if (!slot) return;
     buildButton(slot);
@@ -156,8 +254,14 @@
       if (slot.classList.contains("is-playing")) return;
       event.preventDefault();
       event.stopPropagation();
+      stopPreview(slot);
       playSlot(slot);
     });
+    if (isCardSlot(slot)) {
+      slot.addEventListener("mouseenter", function () { startPreview(slot); });
+      slot.addEventListener("mouseleave", function () { stopPreview(slot); });
+    }
+    if (viewportObserver) viewportObserver.observe(slot);
   }
 
   function init() {
@@ -165,6 +269,7 @@
     for (var i = 0; i < slots.length; i += 1) {
       bindSlot(slots[i]);
     }
+    bindOpenings(document);
   }
 
   document.addEventListener("visibilitychange", function () {

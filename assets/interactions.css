@@ -1,0 +1,139 @@
+/* Interactions layer: scroll reveal tuning, hover previews, opening switcher, focus/press states.
+   Uses the live brand: lime #CFE65A on charcoal. All motion lives inside prefers-reduced-motion: no-preference. */
+
+:root {
+  --ix-lime: #CFE65A;
+  --ix-lime-soft: rgba(207, 230, 90, 0.32);
+  --ix-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hover preview video sits over the poster, under the play button */
+.up-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+[data-up-slot].is-previewing .up-play-btn {
+  opacity: 0.85;
+}
+
+/* SILO opening switcher */
+.case-openings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.case-opening {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.case-opening strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.case-opening small {
+  font-size: 11px;
+  opacity: 0.6;
+}
+.case-opening[aria-pressed="true"] {
+  border-color: var(--ix-lime);
+  background: rgba(207, 230, 90, 0.1);
+  color: var(--ix-lime);
+}
+.case-opening:focus-visible,
+.hero3d-showreel-btn:focus-visible,
+.up-play-btn:focus-visible,
+.tab-btn:focus-visible,
+.hero-cta-primary:focus-visible,
+.hero-cta-secondary:focus-visible,
+#portfolioHeader a:focus-visible {
+  outline: 2px solid var(--ix-lime);
+  outline-offset: 3px;
+}
+
+/* Desktop 3D hero: restored showreel button */
+.hero3d-showreel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px auto 0;
+  padding: 10px 16px 10px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 19, 22, 0.72);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 var(--ix-lime-soft);
+}
+.hero3d-showreel-btn > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ix-lime);
+  color: #101316;
+  font-size: 11px;
+}
+.hero3d-showreel-btn strong {
+  display: block;
+  font-size: 13px;
+}
+.hero3d-showreel-btn small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Shorter reveal travel (12px instead of 20px) so it does not feel dizzy */
+  html.sr-ready .sr-item:not(.is-visible) {
+    transform: translateY(12px);
+  }
+
+  .case-opening,
+  .hero3d-showreel-btn,
+  .up-play-btn,
+  .tab-btn,
+  .hero-cta-primary,
+  .hero-cta-secondary {
+    transition: transform 0.22s var(--ix-ease), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.25s ease;
+  }
+  .case-opening:hover,
+  .tab-btn:hover {
+    border-color: rgba(207, 230, 90, 0.5);
+  }
+  .hero3d-showreel-btn:hover,
+  .up-play-btn:hover {
+    box-shadow: 0 0 0 4px var(--ix-lime-soft);
+  }
+  .hero-cta-primary:hover,
+  .hero-cta-secondary:hover {
+    transform: translateY(-1px);
+  }
+  .case-opening:active,
+  .hero3d-showreel-btn:active,
+  .up-play-btn:active,
+  .tab-btn:active,
+  .hero-cta-primary:active,
+  .hero-cta-secondary:active {
+    transform: scale(0.97);
+  }
+}
