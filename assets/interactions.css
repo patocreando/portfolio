@@ -1,178 +1,198 @@
-/* Interactions & Continuous 3D Studio World Layer (PeachWorlds-inspired, Pato Creando brand).
-   Ground: #101316 charcoal | Accent: #CFE65A lime | Typography: Plus Jakarta Sans & Inter.
-   Lets the fixed #studio3dWorld breathe behind frosted glass editorial overlays while keeping AA contrast. */
+/* Klarisana-inspired Architectural Clarity & Grounded Video Mockup System for Pato Creando
+   Brand: Charcoal #0D1013 / Slate Studio #14191E / Signature Lime #CFE65A / Plus Jakarta Sans & Inter.
+   - NO busy particle/wireframe background behind content: alternating solid architectural section bands
+     with crisp horizontal seams and contained #CFE65A accent rules.
+   - Hero centerpiece has strong base, pedestal shadow, and full protagonism.
+   - Every 9:16 video is framed inside a calibrated device mockup where posters use cover and
+     active playing videos use contain (zero cropped subtitles, zero hidden native controls). */
 
 :root {
   --ix-lime: #CFE65A;
-  --ix-lime-soft: rgba(207, 230, 90, 0.34);
-  --ix-glass-bg: rgba(14, 18, 21, 0.62);
-  --ix-glass-strong: rgba(14, 18, 21, 0.74);
-  --ix-glass-border: rgba(255, 255, 255, 0.13);
+  --ix-lime-soft: rgba(207, 230, 90, 0.32);
+  --ix-band-deep: #0c0f12;
+  --ix-band-studio: #13181d;
+  --ix-band-card: #171d23;
+  --ix-seam: rgba(255, 255, 255, 0.09);
   --ix-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ==========================================================================
-   1. FIXED 3D AD STUDIO WORLD & GLASSMORPHIC OVERLAY ARCHITECTURE
+   1. ARCHITECTURAL COLOR-BLOCKED SECTION BANDS (Klarisana discipline)
    ========================================================================== */
-#studio3dWorld {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 0;
-  display: block;
+/* Sticky header gets a crisp signature lime hairline seam underneath */
+#portfolioHeader {
+  border-bottom: 1px solid rgba(207, 230, 90, 0.24) !important;
+  background: rgba(12, 15, 18, 0.88) !important;
 }
 
-/* Subtle vignette + film scrim over the 3D world so white/gray copy stays crisp everywhere */
-html.has-3d-world body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 75% 65% at 50% 45%, rgba(11, 15, 18, 0.18) 0%, rgba(11, 15, 18, 0.62) 100%);
+/* Remove floating ambient orbs so solid architectural bands feel grounded and intentional */
+main#main-content::before,
+main#main-content::after,
+#top .hero-orb,
+.landing-atmosphere {
+  display: none !important;
 }
 
-html.has-3d-world body {
-  background: #0b0f12 !important;
-}
-
-/* Unblock opaque main wrapper so the 3D studio world shines through from #top to #contact */
-html.has-3d-world main#main-content {
-  position: relative;
-  z-index: 2;
-  background: transparent !important;
+main#main-content {
+  background: var(--ix-band-deep) !important;
   background-image: none !important;
 }
 
-html.has-3d-world main#main-content::before,
-html.has-3d-world main#main-content::after,
-html.has-3d-world #top .hero-orb {
-  opacity: 0.25 !important;
+/* Alternating crisp horizontal bands */
+main#main-content > #top {
+  background:
+    radial-gradient(ellipse 46% 54% at 74% 54%, rgba(207, 230, 90, 0.085) 0%, rgba(207, 230, 90, 0.02) 48%, transparent 74%),
+    var(--ix-band-deep) !important;
+  border-bottom: 1px solid rgba(207, 230, 90, 0.22) !important;
 }
 
-/* Breathing space between chapters & clear safe-zone for fixed corner HUD */
-@media (min-width: 1024px) {
-  html.has-3d-world #top {
-    padding-bottom: 68px !important;
-  }
-  html.has-3d-world #contact {
-    padding-bottom: 76px !important;
-  }
-  html.has-3d-world main#main-content > section + section {
-    margin-top: 6vh;
-  }
+main#main-content > #agencias {
+  background: var(--ix-band-studio) !important;
+  border-bottom: 1px solid var(--ix-seam) !important;
 }
 
-/* Frosted glass surfaces over the live 3D studio */
-html.has-3d-world .wl-card,
-html.has-3d-world .editorial-case,
-html.has-3d-world #projects .project-info-card,
-html.has-3d-world #projects .project-meet-cta,
-html.has-3d-world #caseMyWay .club-workflow,
-html.has-3d-world #services .service-card,
-html.has-3d-world #launchOffer .pricing-preproduction,
-html.has-3d-world #launchOffer .pricing-pack,
-html.has-3d-world #launchOffer .pricing-agency-strip,
-html.has-3d-world #method .method-brief-stage,
-html.has-3d-world #contact > .site-shell > .glass {
-  background: var(--ix-glass-bg) !important;
-  backdrop-filter: blur(16px) saturate(125%);
-  -webkit-backdrop-filter: blur(16px) saturate(125%);
-  border: 1px solid var(--ix-glass-border) !important;
-  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.62);
+main#main-content > #projects {
+  background: var(--ix-band-deep) !important;
+  border-bottom: 1px solid var(--ix-seam) !important;
 }
 
-html.has-3d-world .editorial-case {
-  padding: clamp(22px, 3.2vw, 38px);
-  border-radius: 24px;
-  margin-bottom: 32px;
+main#main-content > #caseMyWay {
+  background: var(--ix-band-studio) !important;
+  border-bottom: 1px solid var(--ix-seam) !important;
 }
 
-html.has-3d-world #launchOffer .pricing-pack-campaign-best {
-  border-color: rgba(207, 230, 90, 0.48) !important;
-  background: linear-gradient(155deg, rgba(207, 230, 90, 0.09), rgba(14, 18, 21, 0.74) 52%) !important;
+main#main-content > #services {
+  background: var(--ix-band-deep) !important;
+  border-bottom: 1px solid var(--ix-seam) !important;
 }
 
-html.has-3d-world #method .method-brief-stage::before {
-  background: linear-gradient(95deg, rgba(12, 16, 19, 0.58), rgba(12, 16, 19, 0.36)) !important;
+/* #launchOffer sits inside #services or immediately below; give it a clean elevated studio panel */
+main#main-content #launchOffer.pricing-packs {
+  background: var(--ix-band-studio) !important;
+  border-top: 1px solid var(--ix-seam) !important;
+  border-bottom: 1px solid var(--ix-seam) !important;
+  padding-top: clamp(56px, 6vw, 88px);
+  padding-bottom: clamp(56px, 6vw, 88px);
 }
 
-/* Soft text shadow on floating section headings so copy over the 3D portals is effortless to read */
-html.has-3d-world #top .hero-copy,
-html.has-3d-world #projects > .site-shell > .max-w-4xl,
-html.has-3d-world #caseMyWay .club-case-head,
-html.has-3d-world #services .services-intro,
-html.has-3d-world #launchOffer .pricing-packs-head {
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.72);
+main#main-content > #method {
+  background: var(--ix-band-deep) !important;
+  border-bottom: 1px solid var(--ix-seam) !important;
+}
+
+main#main-content > #contact {
+  background: var(--ix-band-studio) !important;
 }
 
 /* ==========================================================================
-   2. FIXED STUDIO CHROME HUD (Bottom Chapter + Scroll Discover Bar)
+   2. HERO PROTAGONISM & GROUNDED PEDESTAL BASE
    ========================================================================== */
-.studio-world-hud {
-  position: fixed;
-  left: 22px;
-  right: 22px;
-  bottom: 18px;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(232, 238, 234, 0.78);
+@media (min-width: 1024px) {
+  #top > .site-shell {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr) !important;
+    gap: clamp(36px, 4.5vw, 72px) !important;
+    align-items: center !important;
+  }
 }
 
-.studio-world-chapter,
-.studio-world-scroll {
+#heroDeviceStage {
+  position: relative;
+  padding: 18px 16px 22px !important;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 68% 24% at 50% 84%, rgba(207, 230, 90, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(23, 29, 35, 0.55) 0%, rgba(15, 19, 24, 0.92) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 2px solid rgba(207, 230, 90, 0.42) !important;
+  box-shadow: 0 32px 80px -24px rgba(0, 0, 0, 0.78) !important;
+}
+
+#heroDeviceStage .hero-device-glow {
+  display: none !important;
+}
+
+/* Desktop 3D hero: crisp showreel CTA anchored on the pedestal base */
+.hero3d-showreel-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 13px;
+  gap: 11px;
+  margin: 4px auto 0;
+  padding: 10px 20px 10px 12px;
   border-radius: 999px;
-  background: rgba(12, 16, 19, 0.66);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(207, 230, 90, 0.45);
+  background: #14191f;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
 }
-
-.studio-world-dot {
-  width: 6px;
-  height: 6px;
+.hero3d-showreel-btn > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--ix-lime);
-  box-shadow: 0 0 10px var(--ix-lime);
+  color: #101316;
+  font-size: 11px;
 }
-
-.studio-world-chevron {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid rgba(207, 230, 90, 0.45);
-  color: var(--ix-lime);
-  font-size: 10px;
+.hero3d-showreel-btn strong {
+  display: block;
+  font-size: 13px;
 }
-
-@media (max-width: 1023px) {
-  .studio-world-hud {
-    display: none;
-  }
+.hero3d-showreel-btn small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.74;
 }
 
 /* ==========================================================================
-   3. CURSOR-REACTIVE LIME SPOTLIGHT ON CARDS
+   3. CLEAN ARCHITECTURAL CARDS WITH CONTAINED LIME ACCENTS
    ========================================================================== */
+.wl-card {
+  background: var(--ix-band-card) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-left: 3px solid var(--ix-lime) !important;
+  box-shadow: 0 24px 56px -22px rgba(0, 0, 0, 0.6) !important;
+}
+
+.editorial-case {
+  background: var(--ix-band-studio) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-top: 2px solid rgba(207, 230, 90, 0.42) !important;
+  border-radius: 24px !important;
+  padding: clamp(24px, 3.4vw, 42px) !important;
+  margin-bottom: 36px !important;
+  box-shadow: 0 26px 64px -24px rgba(0, 0, 0, 0.68) !important;
+}
+
+/* Dedicated dark studio stage panel around each grid phone ("Más trabajos") */
+#projectGrid .project-item .mockup-stage {
+  padding: 28px 20px !important;
+  border-radius: 24px !important;
+  background: var(--ix-band-studio) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 2px solid rgba(207, 230, 90, 0.28) !important;
+  box-shadow: 0 22px 54px -22px rgba(0, 0, 0, 0.62) !important;
+}
+
+#services .service-card,
+#launchOffer .pricing-pack,
+#launchOffer .pricing-preproduction,
+#method .method-brief-stage,
+#contact > .site-shell > .glass {
+  background: var(--ix-band-card) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+
+#launchOffer .pricing-pack-campaign-best {
+  border-color: rgba(207, 230, 90, 0.55) !important;
+  border-top: 3px solid var(--ix-lime) !important;
+}
+
+/* Subtle cursor spotlight on cards (desktop only) */
 .wl-card,
 .editorial-case,
-.project-item,
 .service-card,
 .pricing-pack {
   position: relative;
@@ -181,7 +201,6 @@ html.has-3d-world #launchOffer .pricing-packs-head {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .wl-card::after,
   .editorial-case::after,
-  .project-item::after,
   .service-card::after,
   .pricing-pack::after {
     content: "";
@@ -191,65 +210,202 @@ html.has-3d-world #launchOffer .pricing-packs-head {
     pointer-events: none;
     opacity: 0;
     background: radial-gradient(
-      360px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(207, 230, 90, 0.15),
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(207, 230, 90, 0.09),
       transparent 65%
     );
-    transition: opacity 0.28s ease;
+    transition: opacity 0.25s ease;
     z-index: 2;
   }
   .wl-card:hover::after,
   .editorial-case:hover::after,
-  .project-item:hover::after,
   .service-card:hover::after,
   .pricing-pack:hover::after {
     opacity: 1;
   }
-  .wl-card:hover,
-  .editorial-case:hover,
-  .service-card:hover,
-  .pricing-pack:hover {
-    border-color: rgba(207, 230, 90, 0.38) !important;
-    transform: translateY(-3px);
-  }
 }
 
 /* ==========================================================================
-   4. HOVER VIDEO PREVIEWS & SILO OPENING COMPARATOR
+   4. PROPER 9:16 VIDEO PRESENTATION IN EVERY PHONE MOCKUP
+   (Zero cropped subtitles, zero clipped video controls, grounded base shadow)
    ========================================================================== */
+#projects .editorial-media,
+#projects .phone-shell,
+#projects .clean-media-frame {
+  position: relative !important;
+  width: min(100%, 318px) !important;
+  aspect-ratio: 9 / 16 !important;
+  margin: 0 auto !important;
+  padding: 10px !important;
+  border-radius: 38px !important;
+  background:
+    linear-gradient(150deg, #2b323b 0%, #161b20 48%, #1e242b 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    inset 0 0 0 2px #0b0e11,
+    0 26px 56px -14px rgba(0, 0, 0, 0.78),
+    0 2px 0 0 rgba(207, 230, 90, 0.28) !important;
+  overflow: visible !important;
+}
+
+/* Grounded plinth shadow beneath every phone mockup */
+#projects .editorial-media::after,
+#projects .phone-shell::after,
+#projects .clean-media-frame::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 12% !important;
+  right: 12% !important;
+  bottom: -16px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(207, 230, 90, 0.12) 45%, transparent 75%) !important;
+  pointer-events: none !important;
+  border: 0 !important;
+  z-index: 0 !important;
+}
+
+/* Dynamic Island pill — auto-fades when video is playing so top titles/watermarks are never covered */
+#projects .editorial-media::before,
+#projects .phone-shell::before,
+#projects .clean-media-frame::before,
+#caseMyWay .up-slot--club::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 8 !important;
+  top: 18px !important;
+  left: 50% !important;
+  width: 74px !important;
+  height: 17px !important;
+  transform: translateX(-50%) !important;
+  border-radius: 999px !important;
+  background: #050709 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+#projects .is-playing-host .editorial-media::before,
+#projects .project-item.is-playing-host .phone-shell::before,
+#projects .project-item.is-playing-host .clean-media-frame::before,
+#caseMyWay .up-slot--club.is-playing::before {
+  opacity: 0.18 !important;
+}
+
+/* Inner 9:16 screen */
+#projects .editorial-media > [data-up-slot],
+#projects .phone-shell > .phone-screen,
+#projects .clean-media-frame > [data-up-slot] {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 28px !important;
+  overflow: hidden !important;
+  background: #050709 !important;
+}
+
+#projects .phone-shell > .phone-screen > [data-up-slot] {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 28px !important;
+  overflow: hidden !important;
+}
+
+/* Posters & muted 3s hover previews fill the screen cleanly */
+#projects .editorial-media img.up-poster,
+#projects .phone-screen img.up-poster,
+#projects .clean-media-frame img.up-poster,
 .up-preview {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  z-index: 1;
-  border-radius: inherit;
+  min-height: 0 !important;
+  border-radius: 28px !important;
+  object-fit: cover !important;
 }
 
+.up-preview {
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Active playing video uses object-fit: contain + gentle bottom corner radius so native player controls and subtitles are 100% visible */
+#top .up-slot.is-playing video.up-video,
+#projects .up-slot.is-playing video.up-video,
+#caseMyWay .up-slot--club.is-playing video.up-video {
+  object-fit: contain !important;
+  background: #000 !important;
+  border-radius: 18px !important;
+}
+
+/* Club del Cóctel video stages (02 & 04) in matching grounded phone mockup */
+#caseMyWay .club-workflow[data-stage="video"] .club-workflow-screen {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--ix-band-deep) !important;
+  padding: 14px 0 !important;
+}
+
+#caseMyWay .up-slot--club:not([hidden]) {
+  position: relative !important;
+  height: min(100%, 476px) !important;
+  width: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 9 / 16 !important;
+  margin: 0 auto !important;
+  padding: 9px !important;
+  border-radius: 34px !important;
+  background: linear-gradient(150deg, #2b323b 0%, #161b20 48%, #1e242b 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    inset 0 0 0 2px #0b0e11,
+    0 22px 52px -12px rgba(0, 0, 0, 0.78) !important;
+  overflow: hidden !important;
+}
+
+#caseMyWay .up-slot--club img.up-poster,
+#caseMyWay .up-slot--club video.up-video {
+  position: absolute !important;
+  inset: 9px !important;
+  width: calc(100% - 18px) !important;
+  height: calc(100% - 18px) !important;
+  min-height: 0 !important;
+  border-radius: 25px !important;
+}
+
+/* ==========================================================================
+   5. PREVIEW PILL, SILO OPENING COMPARATOR & FOCUS/MOTION STATES
+   ========================================================================== */
 .up-preview-pill {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 42px;
+  left: 50%;
   z-index: 4;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(16, 19, 22, 0.86);
-  border: 1px solid rgba(207, 230, 90, 0.48);
+  background: rgba(12, 15, 18, 0.9);
+  border: 1px solid rgba(207, 230, 90, 0.5);
   color: var(--ix-lime);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
+  white-space: nowrap;
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translate(-50%, -4px);
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s var(--ix-ease);
 }
 
 [data-up-slot].is-previewing .up-preview-pill {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
 }
 
 [data-up-slot].is-playing .up-preview-pill {
@@ -257,7 +413,7 @@ html.has-3d-world #launchOffer .pricing-packs-head {
 }
 
 [data-up-slot].is-previewing .up-play-btn {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 @keyframes upSlotSwap {
@@ -272,24 +428,24 @@ html.has-3d-world #launchOffer .pricing-packs-head {
 }
 
 [data-up-slot].is-swapped .up-poster {
-  animation: upSlotSwap 0.34s var(--ix-ease);
+  animation: upSlotSwap 0.32s var(--ix-ease);
 }
 
 .case-openings-wrap {
-  margin: 16px 0 8px;
+  margin: 16px 0 10px;
   padding: 12px 14px;
   border-radius: 16px;
-  border: 1px solid rgba(207, 230, 90, 0.26);
-  background: rgba(207, 230, 90, 0.05);
+  border: 1px solid rgba(207, 230, 90, 0.28);
+  background: var(--ix-band-deep);
 }
 .case-openings-label {
   display: block;
   margin-bottom: 8px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(207, 230, 90, 0.92);
+  color: var(--ix-lime);
 }
 .case-openings {
   display: flex;
@@ -305,7 +461,7 @@ html.has-3d-world #launchOffer .pricing-packs-head {
   padding: 7px 14px 7px 8px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(16, 19, 22, 0.78);
+  background: var(--ix-band-card);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -330,11 +486,11 @@ html.has-3d-world #launchOffer .pricing-packs-head {
 }
 .case-opening small {
   font-size: 11px;
-  opacity: 0.72;
+  opacity: 0.75;
 }
 .case-opening[aria-pressed="true"] {
   border-color: var(--ix-lime);
-  background: rgba(207, 230, 90, 0.14);
+  background: rgba(207, 230, 90, 0.13);
   color: var(--ix-lime);
   box-shadow: 0 0 0 1px rgba(207, 230, 90, 0.28);
 }
@@ -353,46 +509,14 @@ html.has-3d-world #launchOffer .pricing-packs-head {
   outline-offset: 3px;
 }
 
-/* Desktop 3D hero: restored showreel button */
-.hero3d-showreel-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 10px auto 0;
-  padding: 10px 18px 10px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(207, 230, 90, 0.38);
-  background: rgba(16, 19, 22, 0.84);
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-  box-shadow: 0 10px 28px -10px rgba(207, 230, 90, 0.28);
-}
-.hero3d-showreel-btn > span:first-child {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--ix-lime);
-  color: #101316;
-  font-size: 11px;
-}
-.hero3d-showreel-btn strong {
-  display: block;
-  font-size: 13px;
-}
-.hero3d-showreel-btn small {
-  display: block;
-  font-size: 11px;
-  opacity: 0.7;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html.sr-ready .sr-item:not(.is-visible) {
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
 
+  #projects .editorial-media,
+  #projects .phone-shell,
+  #projects .clean-media-frame,
   .wl-card,
   .editorial-case,
   .service-card,
@@ -403,7 +527,13 @@ html.has-3d-world #launchOffer .pricing-packs-head {
   .tab-btn,
   .hero-cta-primary,
   .hero-cta-secondary {
-    transition: transform 0.26s var(--ix-ease), border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.26s ease;
+    transition: transform 0.25s var(--ix-ease), border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.26s ease;
+  }
+  #projects .editorial-case:hover .editorial-media,
+  #projects .project-item:hover .phone-shell,
+  #projects .project-item:hover .clean-media-frame {
+    border-color: rgba(207, 230, 90, 0.5) !important;
+    transform: translateY(-4px);
   }
   .case-opening:hover,
   .tab-btn:hover {
@@ -427,157 +557,11 @@ html.has-3d-world #launchOffer .pricing-packs-head {
   }
 }
 
-/* ==========================================================================
-   5. UNIFIED 9:16 PHONE MOCKUPS FOR ALL FOREGROUND VIDEOS
-   (SILO, Mariana, Más trabajos 4 cards, and Club del Cóctel video stages)
-   ========================================================================== */
-#projects .editorial-media,
-#projects .phone-shell,
-#projects .clean-media-frame {
-  position: relative !important;
-  width: min(100%, 316px) !important;
-  aspect-ratio: 9 / 16 !important;
-  margin: 0 auto !important;
-  padding: 9px !important;
-  border-radius: 38px !important;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 45%, rgba(207, 230, 90, 0.07)),
-    #11161a !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(207, 230, 90, 0.16),
-    0 26px 64px -16px rgba(0, 0, 0, 0.72) !important;
-  overflow: visible !important;
-}
-
-/* Dynamic Island pill at top of every phone mockup */
-#projects .editorial-media::before,
-#projects .phone-shell::before,
-#projects .clean-media-frame::before,
-#caseMyWay .up-slot--club::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  z-index: 7 !important;
-  top: 17px !important;
-  left: 50% !important;
-  width: 78px !important;
-  height: 18px !important;
-  transform: translateX(-50%) !important;
-  border-radius: 999px !important;
-  background: #050709 !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9) !important;
-  pointer-events: none !important;
-}
-
-/* Side hardware button silhouette via subtle outer rim shadow on hover */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #projects .editorial-case:hover .editorial-media,
-  #projects .project-item:hover .phone-shell,
-  #projects .project-item:hover .clean-media-frame {
-    border-color: rgba(207, 230, 90, 0.48) !important;
-    box-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.65),
-      0 0 0 1px rgba(207, 230, 90, 0.32),
-      0 30px 72px -16px rgba(0, 0, 0, 0.8),
-      0 0 36px -10px rgba(207, 230, 90, 0.22) !important;
-    transform: translateY(-4px);
-    transition: transform 0.28s var(--ix-ease), border-color 0.24s ease, box-shadow 0.28s ease;
-  }
-}
-
-/* Inner 9:16 rounded screen inside every phone mockup */
-#projects .editorial-media > [data-up-slot],
-#projects .phone-shell > .phone-screen,
-#projects .clean-media-frame > [data-up-slot] {
-  position: relative !important;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 29px !important;
-  overflow: hidden !important;
-  background: #080b0d !important;
-}
-
-#projects .phone-shell > .phone-screen > [data-up-slot] {
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 29px !important;
-  overflow: hidden !important;
-}
-
-#projects .editorial-media img.up-poster,
-#projects .editorial-media video,
-#projects .phone-screen img.up-poster,
-#projects .phone-screen video,
-#projects .clean-media-frame img.up-poster,
-#projects .clean-media-frame video {
-  border-radius: 29px !important;
-  object-fit: cover !important;
-}
-
-/* Keep preview pill below the Dynamic Island so they never overlap */
-#projects .up-preview-pill {
-  top: 42px;
-  left: 50%;
-  transform: translate(-50%, -4px);
-  white-space: nowrap;
-}
-#projects [data-up-slot].is-previewing .up-preview-pill {
-  transform: translate(-50%, 0);
-}
-
-/* Club del Cóctel: frame video stages (02 Producción & 04 Archivo final) in the exact same 9:16 phone mockup */
-#caseMyWay[data-club-viewer] {}
-#caseMyWay .club-workflow[data-stage="video"] .club-workflow-screen {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: radial-gradient(ellipse at 50% 50%, rgba(207, 230, 90, 0.06), transparent 68%), rgba(9, 13, 15, 0.65) !important;
-  padding: 14px 0 !important;
-}
-
-#caseMyWay .up-slot--club:not([hidden]) {
-  position: relative !important;
-  height: min(100%, 472px) !important;
-  width: auto !important;
-  aspect-ratio: 9 / 16 !important;
-  margin: 0 auto !important;
-  padding: 8px !important;
-  border-radius: 34px !important;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 45%, rgba(207, 230, 90, 0.07)),
-    #11161a !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(207, 230, 90, 0.18),
-    0 22px 54px -14px rgba(0, 0, 0, 0.75) !important;
-  overflow: hidden !important;
-}
-
-#caseMyWay .up-slot--club::before {
-  top: 15px !important;
-  width: 68px !important;
-  height: 16px !important;
-}
-
-#caseMyWay .up-slot--club img.up-poster,
-#caseMyWay .up-slot--club video.up-video {
-  position: absolute !important;
-  inset: 8px !important;
-  width: calc(100% - 16px) !important;
-  height: calc(100% - 16px) !important;
-  border-radius: 26px !important;
-  object-fit: cover !important;
-}
-
 @media (max-width: 639px) {
   #projects .editorial-media,
   #projects .phone-shell,
   #projects .clean-media-frame {
-    width: min(100%, 288px) !important;
+    width: min(100%, 290px) !important;
     border-radius: 34px !important;
     padding: 8px !important;
   }
