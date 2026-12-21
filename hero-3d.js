@@ -38,23 +38,29 @@ import * as THREE from './assets/vendor/three/three.module.js';
   const bgCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   bgCamera.position.z = 12;
 
-  const particleCount = 140;
+  const particleCount = 180;
   const positions = new Float32Array(particleCount * 3);
-  const scales = new Float32Array(particleCount);
+  const colors = new Float32Array(particleCount * 3);
+  const limeCol = new THREE.Color(0xcfe65a);
+  const softCol = new THREE.Color(0xd8dee6);
   for (let i = 0; i < particleCount; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 22;
+    positions[i * 3] = (Math.random() - 0.5) * 24;
     positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
     positions[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2;
-    scales[i] = Math.random() * 1.5 + 0.5;
+    const c = i % 3 === 0 ? limeCol : softCol;
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
   }
 
   const particleGeo = new THREE.BufferGeometry();
   particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const particleMat = new THREE.PointsMaterial({
-    color: 0xe8e4dc,
-    size: 0.065,
+    size: 0.085,
+    vertexColors: true,
     transparent: true,
-    opacity: 0.45,
+    opacity: 0.58,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -66,7 +72,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
   phoneCanvas.id = 'hero3dPhoneCanvas';
   phoneCanvas.setAttribute('aria-label', 'Showreel 2026 en dispositivo 3D interactivo');
   phoneCanvas.style.cssText =
-    'width:100%;height:520px;max-height:70vh;display:block;cursor:pointer;touch-action:pan-y;';
+    'width:100%;height:540px;max-height:72vh;display:block;cursor:pointer;touch-action:pan-y;';
 
   const audioStack = stage.querySelector('.hero-audio-stack');
   if (audioStack) {
@@ -84,31 +90,34 @@ import * as THREE from './assets/vendor/three/three.module.js';
   });
   phoneRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   phoneRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  phoneRenderer.toneMappingExposure = 1.15;
+  phoneRenderer.toneMappingExposure = 1.22;
 
   const phoneScene = new THREE.Scene();
-  const phoneCamera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
-  phoneCamera.position.set(0, 0, 7.6);
+  const phoneCamera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  phoneCamera.position.set(0, 0, 8.2);
 
-  // Lighting
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+  // Studio + Brand Lime Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
   phoneScene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.2);
+  const keyLight = new THREE.DirectionalLight(0xfff8ea, 2.5);
   keyLight.position.set(4, 6, 6);
   phoneScene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7aa2f7, 1.4);
-  rimLight.position.set(-5, -2, -4);
+  const rimLight = new THREE.DirectionalLight(0xcfe65a, 3.4);
+  rimLight.position.set(-5, 2, -2);
   phoneScene.add(rimLight);
 
-  const fillLight = new THREE.PointLight(0xffb86c, 0.9, 15);
-  fillLight.position.set(2, -3, 4);
+  const fillLight = new THREE.PointLight(0xcfe65a, 1.4, 16);
+  fillLight.position.set(3, -3, 3);
   phoneScene.add(fillLight);
 
-  // Phone Group
+  // Stage Root + Phone Group + Hook Variant Depth Layers
+  const stageGroup = new THREE.Group();
+  phoneScene.add(stageGroup);
+
   const phoneGroup = new THREE.Group();
-  phoneScene.add(phoneGroup);
+  stageGroup.add(phoneGroup);
 
   // Helper: rounded rectangle shape
   function createRoundedRectShape(width, height, radius) {
@@ -127,27 +136,67 @@ import * as THREE from './assets/vendor/three/three.module.js';
     return shape;
   }
 
-  // Chassis
-  const phoneW = 2.05;
-  const phoneH = 4.22;
-  const phoneD = 0.18;
+  // Chassis (titanium edge catches the lime rim light)
+  const phoneW = 2.08;
+  const phoneH = 4.26;
+  const phoneD = 0.22;
   const chassisShape = createRoundedRectShape(phoneW, phoneH, 0.28);
   const chassisGeo = new THREE.ExtrudeGeometry(chassisShape, {
     depth: phoneD,
     bevelEnabled: true,
-    bevelThickness: 0.03,
-    bevelSize: 0.03,
-    bevelSegments: 4,
+    bevelThickness: 0.04,
+    bevelSize: 0.035,
+    bevelSegments: 5,
   });
   chassisGeo.center();
 
   const chassisMat = new THREE.MeshStandardMaterial({
-    color: 0x1a1b20,
-    metalness: 0.85,
+    color: 0x262b32,
+    metalness: 0.9,
     roughness: 0.22,
   });
   const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
   phoneGroup.add(chassisMesh);
+
+  // Subtle #CFE65A rim accent around the phone silhouette
+  const rimEdges = new THREE.EdgesGeometry(chassisGeo, 28);
+  const rimLine = new THREE.LineSegments(
+    rimEdges,
+    new THREE.LineBasicMaterial({ color: 0xcfe65a, transparent: true, opacity: 0.28 })
+  );
+  phoneGroup.add(rimLine);
+
+  // Floating 3D Hook Variant Planes behind the phone ("1 cuerpo + varias aperturas")
+  function createVariantLayer(x, y, z, tiltY, opacity) {
+    const g = new THREE.Group();
+    const shape = createRoundedRectShape(1.65, 3.3, 0.2);
+    const fillGeo = new THREE.ShapeGeometry(shape);
+    const fillMat = new THREE.MeshBasicMaterial({
+      color: 0x161b20,
+      transparent: true,
+      opacity: opacity,
+      side: THREE.DoubleSide,
+    });
+    g.add(new THREE.Mesh(fillGeo, fillMat));
+
+    const pts = shape.getPoints(32);
+    const borderGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    const borderMat = new THREE.LineBasicMaterial({
+      color: 0xcfe65a,
+      transparent: true,
+      opacity: opacity + 0.28,
+    });
+    g.add(new THREE.LineLoop(borderGeo, borderMat));
+
+    g.position.set(x, y, z);
+    g.rotation.y = tiltY;
+    return g;
+  }
+
+  const hookLayerA = createVariantLayer(-0.92, 0.12, -0.85, 0.12, 0.26);
+  const hookLayerB = createVariantLayer(0.95, -0.14, -1.55, -0.14, 0.18);
+  stageGroup.add(hookLayerA);
+  stageGroup.add(hookLayerB);
 
   // Screen (9:16) with Video Texture + Poster fallback
   const video = document.createElement('video');
@@ -185,7 +234,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
     map: videoTexture,
   });
   const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-  screenMesh.position.z = phoneD / 2 + 0.032;
+  screenMesh.position.z = phoneD / 2 + 0.042;
   phoneGroup.add(screenMesh);
 
   // Dynamic Island pill
@@ -193,7 +242,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
   const islandGeo = new THREE.ShapeGeometry(islandShape);
   const islandMat = new THREE.MeshBasicMaterial({ color: 0x050507 });
   const islandMesh = new THREE.Mesh(islandGeo, islandMat);
-  islandMesh.position.set(0, screenH / 2 - 0.16, phoneD / 2 + 0.035);
+  islandMesh.position.set(0, screenH / 2 - 0.16, phoneD / 2 + 0.045);
   phoneGroup.add(islandMesh);
 
   // Hand off to the original showreel player (with audio) instead of unmuting the texture
@@ -280,14 +329,22 @@ import * as THREE from './assets/vendor/three/three.module.js';
     particles.rotation.y = t * 0.03 + currentMouseX * 0.08;
     particles.rotation.x = currentMouseY * 0.05 + scrollProgress * 0.35;
 
-    phoneGroup.position.y = Math.sin(t * 1.4) * 0.08 - scrollProgress * 0.6;
-    phoneGroup.rotation.y = -0.22 + currentMouseX * 0.28 + scrollProgress * 0.9;
-    phoneGroup.rotation.x = 0.06 + currentMouseY * 0.16 - scrollProgress * 0.25;
+    stageGroup.position.y = Math.sin(t * 1.4) * 0.08 - scrollProgress * 0.65;
+    phoneGroup.rotation.y = -0.3 + currentMouseX * 0.34 + scrollProgress * 0.95;
+    phoneGroup.rotation.x = 0.07 + currentMouseY * 0.18 - scrollProgress * 0.25;
     phoneGroup.rotation.z = Math.sin(t * 0.9) * 0.02 - currentMouseX * 0.04;
+
+    hookLayerA.position.x = -0.98 - currentMouseX * 0.26 - scrollProgress * 0.45;
+    hookLayerA.position.y = 0.16 + Math.cos(t * 1.1) * 0.07 - currentMouseY * 0.12;
+    hookLayerA.rotation.y = -0.18 + currentMouseX * 0.22;
+
+    hookLayerB.position.x = 0.98 - currentMouseX * 0.36 + scrollProgress * 0.45;
+    hookLayerB.position.y = -0.16 + Math.sin(t * 1.0) * 0.07 - currentMouseY * 0.16;
+    hookLayerB.rotation.y = -0.38 + currentMouseX * 0.22;
 
     const heroCopy = heroSection.querySelector('.hero-copy');
     if (heroCopy) {
-      heroCopy.style.transform = `translate3d(${(-currentMouseX * 6).toFixed(2)}px, ${(-currentMouseY * 4).toFixed(2)}px, 0)`;
+      heroCopy.style.transform = `translate3d(${(-currentMouseX * 7).toFixed(2)}px, ${(-currentMouseY * 5).toFixed(2)}px, 0)`;
     }
 
     bgRenderer.render(bgScene, bgCamera);

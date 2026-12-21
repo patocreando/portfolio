@@ -238,11 +238,29 @@
               var small = slot.querySelector(".up-play-copy small");
               if (small) small.textContent = meta;
             }
+            slot.classList.remove("is-swapped");
+            void slot.offsetWidth;
+            slot.classList.add("is-swapped");
             if (wasPlaying) playSlot(slot);
           });
         }
       })(groups[g]);
     }
+  }
+
+  /* Lightweight cursor spotlight across interactive cards (desktop fine pointer + reduced motion safe). */
+  function bindCardSpotlight() {
+    if (document.documentElement.dataset.spotlightBound === "1") return;
+    if (!previewAllowed()) return;
+    document.documentElement.dataset.spotlightBound = "1";
+    var selector = ".wl-card, .editorial-case, .project-item, .service-card, .pricing-pack";
+    document.addEventListener("pointermove", function (event) {
+      var target = event.target instanceof Element ? event.target.closest(selector) : null;
+      if (!target) return;
+      var rect = target.getBoundingClientRect();
+      target.style.setProperty("--mx", (event.clientX - rect.left).toFixed(1) + "px");
+      target.style.setProperty("--my", (event.clientY - rect.top).toFixed(1) + "px");
+    }, { passive: true });
   }
 
   function bindSlot(slot) {
@@ -258,6 +276,13 @@
       playSlot(slot);
     });
     if (isCardSlot(slot)) {
+      if (!slot.querySelector(".up-preview-pill")) {
+        var pill = document.createElement("span");
+        pill.className = "up-preview-pill";
+        pill.setAttribute("aria-hidden", "true");
+        pill.textContent = "Preview 3 s · Sin audio";
+        slot.appendChild(pill);
+      }
       slot.addEventListener("mouseenter", function () { startPreview(slot); });
       slot.addEventListener("mouseleave", function () { stopPreview(slot); });
     }
@@ -270,6 +295,7 @@
       bindSlot(slots[i]);
     }
     bindOpenings(document);
+    bindCardSpotlight();
   }
 
   document.addEventListener("visibilitychange", function () {
