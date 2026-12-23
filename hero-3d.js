@@ -81,12 +81,19 @@ import * as THREE from './assets/vendor/three/three.module.js';
   fallbackPhone.style.display = 'none';
   audioStack.appendChild(phoneCanvas);
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas: phoneCanvas,
-    alpha: true,
-    antialias: true,
-    powerPreference: 'high-performance',
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: phoneCanvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+  } catch (err) {
+    fallbackPhone.style.display = '';
+    phoneCanvas.remove();
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
